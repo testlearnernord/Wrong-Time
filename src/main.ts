@@ -102,6 +102,7 @@ async function boot(){
     ctx.beginPath();ctx.moveTo(0,-11);ctx.lineTo(5,6);ctx.lineTo(0,3);ctx.lineTo(-5,6);ctx.closePath();
     ctx.fillStyle='#fff1ba';ctx.strokeStyle='#16231b';ctx.lineWidth=2;ctx.stroke();ctx.fill();ctx.restore();
     // Diagnostics are UI-visible and usable by browser smoke tests.
+    canvas.dataset.treeCount=String(vegetation.treeCount);
     canvas.dataset.cameraX=p.x.toFixed(2);canvas.dataset.cameraY=p.y.toFixed(2);canvas.dataset.cameraZ=p.z.toFixed(2);
   };
   engine.runRenderLoop(()=>{

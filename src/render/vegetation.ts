@@ -12,7 +12,7 @@ import { hash, smooth } from '../world/noise';
 
 const TILE=144, RADIUS=5;
 interface Tree {x:number;y:number;z:number;s:number;angle:number;kind:number;}
-interface Patch {parts:Mesh[]}
+interface Patch {parts:Mesh[];trees:number}
 export class Vegetation {
   private patches=new Map<string,Patch>();
   private center='';
@@ -73,6 +73,9 @@ export class Vegetation {
       const chosen=kind===0?trees:trees.filter(t=>t.kind===kind);
       if(!chosen.length)continue;
       const mesh=this.templates[kind].clone('vegetation-'+tx+'-'+tz+'-'+kind,null,true)!;
+      // Babylon clones share their geometry by default. Per-patch thin-instance
+      // world-matrix buffers must not overwrite those of another patch.
+      mesh.makeGeometryUnique();
       mesh.setEnabled(true);mesh.isPickable=false;
       const buffer=new Float32Array(chosen.length*16);
       for(let i=0;i<chosen.length;i++){
@@ -84,7 +87,8 @@ export class Vegetation {
       mesh.thinInstanceRefreshBoundingInfo();mesh.freezeWorldMatrix();
       parts.push(mesh);
     }
-    return {parts};
+    return {parts,trees:trees.length};
   }
   get treePatches(){return this.patches.size;}
+  get treeCount(){return Array.from(this.patches.values()).reduce((sum,p)=>sum+p.trees,0);}
 }

@@ -2,6 +2,8 @@
 
 **World Lab 0.1.0** — a browser-based 3D terrain and camera prototype for a planned historical sandbox RPG set around 3000 BCE on the Cimbrian peninsula.
 
+**Live prototype:** https://testlearnernord.github.io/Wrong-Time/
+
 This milestone is intentionally a **world-building experiment**, not the game itself. There is no character, combat, crafting, settlement system or story yet.
 
 ## Explore
@@ -52,6 +54,6 @@ See [world-building brief](docs/WORLD_BUILDING.md) and [agent guidance](AGENTS.m
 
 ## Deploying
 
-The static `dist/` output can be served over HTTPS. This project includes a Pages workflow; select **GitHub Actions** as the Pages source before manually publishing. No backend is needed.
+The static `dist/` output can be served over HTTPS. This project includes a Pages workflow; **GitHub Actions** is configured as the Pages source. Trigger the Deploy World Lab workflow to publish a new prototype. No backend is needed.
 
 Project code: all rights reserved unless the owner later chooses a license. Third-party dependencies and geographic data retain their own licenses.

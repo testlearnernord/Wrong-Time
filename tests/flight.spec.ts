@@ -11,6 +11,7 @@ test('world renders and free camera supports travel, movement and overview',asyn
   await expect(page.locator('#region')).toContainText('Kieler Förde');
   await expect(page.locator('#hud')).toBeVisible();
   const pos=async()=>Promise.all(['data-camera-x','data-camera-y','data-camera-z'].map(k=>canvas.getAttribute(k).then(Number)));
+  await expect.poll(async()=>Number(await canvas.getAttribute('data-tree-count')),{timeout:30000}).toBeGreaterThan(100);
   await page.waitForTimeout(3000);
   await page.screenshot({path:'test-results/initial.png'});
   const start=await pos();
