@@ -67,3 +67,9 @@ Do not answer them by inventing decisions. Discuss with the owner, run a small i
 ## Updating
 
 Add meaningful decisions below with date, status, reason, alternatives and evidence. If a direction is replaced, note the superseded ID and update the relevant document or milestone rather than retaining two competing instructions. Keep the README linked to the active documentation. When a new conversation starts, first read these files, inspect the current repository and ask only for genuinely missing decisions. Do not restart the project or reproduce completed systems because an old chat is unavailable.
+
+## World Lab 0.3 — scale experiment (2026-12-27)
+
+- **D-022 (owner-approved experiment; supersedes D-009 scale for this branch):** owner reports Kiel Fjord looks like a river in ground view at 1:55; approved 1:10 test. Geographic journey length increases 5.5×; human dimensions do not. Far-altitude tree cutoff is acceptable. Concept art is non-binding inspiration: wide water, wooded shores, varied ground, cloud/light atmosphere. No photorealism requirement.
+- **D-023 (implementation proposal):** adaptive quadtree mesh streaming using the existing shared terrain sampler, with fixed node budget and finest spacing below 1.6 m. More distant canopy at lower density, procedural sky and water shading. Ground survey speed now 1.4 / 4.5 m/s as a test, not a final character movement contract. No hero entity or gameplay added.
+- CI/build/browser results and owner hardware evaluation must be checked before release. Modern outlines and invented relief remain explicitly provisional; no historical DEM or verified 3000 BCE shoreline imported.

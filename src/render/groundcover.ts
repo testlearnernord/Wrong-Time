@@ -10,7 +10,7 @@ import { Terrain } from '../world/terrain';
 import { WIDTH, DEPTH, SEED } from '../world/geography';
 import { hash, smooth } from '../world/noise';
 
-const TILE=24, SPACING=1.5, CELLS=TILE/SPACING;
+const TILE=24, SPACING=.75, CELLS=TILE/SPACING;
 interface Patch {meshes:Mesh[];count:number}
 export class GroundCover {
   private patches=new Map<string,Patch>();
@@ -65,10 +65,10 @@ export class GroundCover {
       if(Math.abs(x)>WIDTH/2-1||Math.abs(z)>DEPTH/2-1)continue;
       const g=this.terrain.ground(x,z);
       if(g.height<.3||g.coast<2)continue;
-      const rock=hash(gx,gz,SEED+42)<(g.biome==='shore'?.10:.024);
-      const chance=smooth(2,18,g.coast)*(.88-g.forest*.35);
+      const rock=hash(gx,gz,SEED+42)<(g.biome==='shore'?.045:.007);
+      const chance=smooth(2,18,g.coast)*(.62-g.forest*.22);
       if(!rock&&hash(gx,gz,SEED+43)>chance)continue;
-      const scale=.6+hash(gx,gz,SEED+44)*.9;
+      const scale=.45+hash(gx,gz,SEED+44)*.85;
       const pos=new Vector3(x,g.height+(rock?.1:-.12),z);
       const m=Matrix.Compose(new Vector3(scale,scale*(rock?.52:.85),scale),Quaternion.RotationAxis(Vector3.Up(),hash(gx,gz,SEED+45)*Math.PI*2),pos);
       buffers[rock?1:0].push(...m.asArray());count++;

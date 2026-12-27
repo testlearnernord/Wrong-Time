@@ -10,14 +10,14 @@ import { Terrain } from '../world/terrain';
 import { WIDTH, DEPTH, SEED } from '../world/geography';
 import { hash, smooth } from '../world/noise';
 
-const TILE=144, RADIUS=5;
+const TILE=144, RADIUS=8;
 interface Tree {x:number;y:number;z:number;s:number;angle:number;kind:number;}
-interface Patch {parts:Mesh[];trees:number;near:boolean}
+interface Patch {parts:Mesh[];trees:number;near:boolean;distant:boolean}
 export class Vegetation {
   private patches=new Map<string,Patch>();
   private center='';
   private readonly templates:Mesh[][];
-  private pending:{x:number;z:number;key:string;near:boolean}[]=[];
+  private pending:{x:number;z:number;key:string;near:boolean;distant:boolean}[]=[];
   constructor(private scene:Scene,private terrain:Terrain){
     const mat=(name:string,c:string)=>{
       const m=new StandardMaterial(name,scene);m.diffuseColor=Color3.FromHexString(c);
@@ -53,8 +53,9 @@ export class Vegetation {
         for(let dz=-RADIUS;dz<=RADIUS;dz++)for(let dx=-RADIUS;dx<=RADIUS;dx++){
           if(dx*dx+dz*dz>(RADIUS+.6)*(RADIUS+.6))continue;
           const tx=cx+dx,tz=cz+dz,key=tx+','+tz;desired.add(key);
-          const near=dx*dx+dz*dz<=2;
-          if(this.patches.get(key)?.near!==near)this.pending.push({x:tx,z:tz,key,near});
+          const near=dx*dx+dz*dz<=2,distant=dx*dx+dz*dz>25;
+          const old=this.patches.get(key);
+          if(!old||old.near!==near||old.distant!==distant)this.pending.push({x:tx,z:tz,key,near,distant});
         }
         this.pending.sort((a,b)=>(a.x-cx)**2+(a.z-cz)**2-((b.x-cx)**2+(b.z-cz)**2));
       }
@@ -66,10 +67,10 @@ export class Vegetation {
     for(let i=0;i<3&&this.pending.length;i++){
       const p=this.pending.shift()!,old=this.patches.get(p.key);
       if(old)for(const m of old.parts)m.dispose();
-      this.patches.set(p.key,this.buildPatch(p.x,p.z,p.near));
+      this.patches.set(p.key,this.buildPatch(p.x,p.z,p.near,p.distant));
     }
   }
-  private buildPatch(tx:number,tz:number,near:boolean):Patch{
+  private buildPatch(tx:number,tz:number,near:boolean,distant:boolean):Patch{
     const trees:Tree[]=[];
     const spacing=6,cells=TILE/spacing;
     for(let j=0;j<cells;j++)for(let i=0;i<cells;i++){
@@ -78,14 +79,17 @@ export class Vegetation {
       if(Math.abs(x)>WIDTH/2-2||Math.abs(z)>DEPTH/2-2)continue;
       const g=this.terrain.ground(x,z);
       if(g.height<1.6||g.coast<10||g.biome==='marsh')continue;
-      const chance=smooth(.20,.75,g.forest)*.72;
+      const chance=smooth(.25,.78,g.forest)*.84;
+      if(distant&&hash(gx,gz,SEED+16)>.28)continue;
       if(hash(gx,gz,SEED+3)>chance)continue;
-      trees.push({x,y:g.height,z,s:.62+hash(gx,gz,SEED+4)*.95,angle:hash(gx,gz,SEED+5)*Math.PI*2,
+      trees.push({x,y:g.height,z,s:.65+hash(gx,gz,SEED+4)*1.35,angle:hash(gx,gz,SEED+5)*Math.PI*2,
         kind:hash(gx,gz,SEED+9)>(g.moisture>.48?.82:.68)?3:hash(gx,gz,SEED+8)>.69?2:1});
     }
     const parts:Mesh[]=[];
     for(let kind=0;kind<4;kind++){
-      const chosen=kind===0?trees:trees.filter(t=>t.kind===kind);
+      // Sparse distant canopy, no trunks or high-detail geometry.
+      if(distant&&kind!==1)continue;
+      const chosen=kind===0||distant?trees:trees.filter(t=>t.kind===kind);
       if(!chosen.length)continue;
       const mesh=this.templates[near?1:0][kind].clone('vegetation-'+tx+'-'+tz+'-'+kind,null,true)!;
       // Babylon clones share their geometry by default. Per-patch thin-instance
@@ -102,7 +106,7 @@ export class Vegetation {
       mesh.thinInstanceRefreshBoundingInfo();mesh.freezeWorldMatrix();
       parts.push(mesh);
     }
-    return {parts,trees:trees.length,near};
+    return {parts,trees:trees.length,near,distant};
   }
   get treePatches(){return this.patches.size;}
   get treeCount(){return Array.from(this.patches.values()).reduce((sum,p)=>sum+p.trees,0);}

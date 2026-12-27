@@ -1,6 +1,6 @@
 # Wrong Time
 
-**World Lab 0.2.0** — a browser-based 3D terrain and camera prototype for a planned historical sandbox RPG set around 3000 BCE on the Cimbrian peninsula.
+**World Lab 0.3.0** — a browser-based 3D terrain and camera prototype for a planned historical sandbox RPG set around 3000 BCE on the Cimbrian peninsula.
 
 **Live prototype:** https://testlearnernord.github.io/Wrong-Time/
 
@@ -23,7 +23,7 @@ The owner decides what to approve, revise or remove. Keep design exploration sep
 - **Q / E** (or Ctrl / Space): descend / ascend.
 - Click the world and move the mouse to look around; **Esc** releases the pointer. Drag-to-look also works if pointer lock is unavailable.
 - Mouse wheel adjusts flight speed.
-- **G**: toggle 1.70 m ground survey mode (or the map-panel button). WASD at 2.5 m/s, Shift at 6 m/s; follows terrain or water level and is **not** a walking character/physics simulation.
+- **G**: toggle 1.70 m ground survey mode (or the map-panel button). WASD at 1.4 m/s, Shift at 4.5 m/s; follows terrain or water level and is **not** a walking character/physics simulation.
 - **M**: whole-peninsula aerial overview.
 - **R**: return to Kiel.
 - **H**: toggle HUD.
@@ -52,8 +52,8 @@ For browser regression tests: `npx playwright install chromium`, then `npm run t
 
 - Modern land geometry is derived at build time from [Natural Earth](https://www.naturalearthdata.com/) 1:10m land polygons, supplied through [world-atlas](https://github.com/topojson/world-atlas). Natural Earth data is public domain; see [terms of use](https://www.naturalearthdata.com/about/terms-of-use/).
 - Bounds: 7.60–11.46° E, 53.55–57.96° N. Includes Jutland, Schleswig-Holstein, adjacent islands and coastal waters.
-- Local latitude/longitude projection with **1:55 horizontal compression**; a game metre is not a real geographical metre. World rectangle about 4.4 × 8.9 km. Elevation is independent and stylized.
-- Vector-seeded coast distance field, low regional relief, smooth biome colours, seed-based multilobed trees and localized procedural grass/rocks. Terrain inspired by broad regional contrasts, not surveyed geology.
+- Local latitude/longitude projection with **1:10 horizontal compression**; a game metre is not a real geographical metre. World rectangle about 24 × 49 km. Elevation is independent and stylized.
+- Adaptive quadtree terrain meshes (128 roots, max 640 resident nodes, up to 4 new nodes per frame), vector-seeded coast field, synthetic regional relief, denser woodland/ground cover, distant canopy approximation and procedural sky/water. Terrain inspired by broad regional contrasts, not surveyed geology.
 - **This is not a palaeogeographic reconstruction.** Shorelines, sea level, rivers, lakes, peatlands, woodland distribution and archaeological sites around 3000 BCE require further research. Modern coastlines are an explicitly temporary geographic scaffold.
 - No third-party art packs, no paid services, no runtime AI or map API, no accounts or telemetry. Geometry and foliage are generated locally. Dependencies are locked; see their licenses.
 

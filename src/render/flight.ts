@@ -8,7 +8,7 @@ export class Flight {
   private keys=new Set<string>();
   private yaw=0;private pitch=0;private drag=false;
   private velocity=Vector3.Zero();
-  speed=35;
+  speed=90;
   movingSpeed=0;
   groundSurvey=false;
   readonly surveyHeight=1.7;
@@ -31,7 +31,7 @@ export class Flight {
       }
     });
     canvas.addEventListener('wheel',e=>{
-      e.preventDefault();this.speed=clamp(this.speed*Math.exp(-e.deltaY*.0015),4,180);
+      e.preventDefault();this.speed=clamp(this.speed*Math.exp(-e.deltaY*.0015),4,700);
     },{passive:false});
     canvas.addEventListener('contextmenu',e=>e.preventDefault());
     document.addEventListener('pointerlockchange',()=>{this.keys.clear();this.drag=false;});
@@ -47,7 +47,7 @@ export class Flight {
   }
   overview(){
     this.groundSurvey=false;
-    this.camera.position.set(0,10400,0);
+    this.camera.position.set(0,DEPTH*1.17,0);
     this.yaw=0;this.pitch=1.54;this.velocity.setAll(0);this.keys.clear();this.applyRotation();
   }
   mapJump(x:number,z:number){
@@ -71,14 +71,14 @@ export class Flight {
     // Horizontal movement stays independent of pitch; precise altitude by Q/E.
     const delta=new Vector3(Math.sin(this.yaw)*forward+Math.cos(this.yaw)*strafe,up,Math.cos(this.yaw)*forward-Math.sin(this.yaw)*strafe);
     if(delta.lengthSquared()>1)delta.normalize();
-    const highSpeed=1+Math.min(5,Math.max(0,this.camera.position.y-150)/300);
-    delta.scaleInPlace(this.groundSurvey?(is('ShiftLeft','ShiftRight')?6:2.5):this.speed*(is('ShiftLeft','ShiftRight')?5:1)*highSpeed);
+    const highSpeed=1+Math.min(9,Math.max(0,this.camera.position.y-150)/600);
+    delta.scaleInPlace(this.groundSurvey?(is('ShiftLeft','ShiftRight')?4.5:1.4):this.speed*(is('ShiftLeft','ShiftRight')?5:1)*highSpeed);
     this.velocity=Vector3.Lerp(this.velocity,delta,1-Math.exp(-dt*9));
     this.camera.position.addInPlace(this.velocity.scale(dt));
     const p=this.camera.position;
     p.x=clamp(p.x,-WIDTH/2+3,WIDTH/2-3);p.z=clamp(p.z,-DEPTH/2+3,DEPTH/2-3);
     const surface=Math.max(0,this.terrain.heightAt(p.x,p.z));
-    p.y=this.groundSurvey?surface+this.surveyHeight:clamp(p.y,surface+2.1,12500);
+    p.y=this.groundSurvey?surface+this.surveyHeight:clamp(p.y,surface+2.1,DEPTH*1.42);
     this.movingSpeed=this.velocity.length();this.applyRotation();
   }
   get heading(){return ((this.yaw*180/Math.PI)%360+360)%360;}

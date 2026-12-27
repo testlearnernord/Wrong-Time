@@ -2,7 +2,7 @@ import geo from '../generated/geography.json';
 
 export const BOUNDS = geo.bounds;
 export const SEED = 3000;
-export const SCALE = 55; // 55 geographical metres per world metre.
+export const SCALE = 10; // 55 geographical metres per world metre.
 const MID_LAT = (BOUNDS.north + BOUNDS.south) / 2;
 const X_METRES_PER_DEG = 111320 * Math.cos(MID_LAT * Math.PI / 180) / SCALE;
 const Z_METRES_PER_DEG = 111132 / SCALE;
