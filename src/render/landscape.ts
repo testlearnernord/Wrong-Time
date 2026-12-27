@@ -18,26 +18,24 @@ export function makeTerrain(scene:Scene, terrain:Terrain){
   const texture=new DynamicTexture('earth-grain',{width:128,height:128},scene,true);
   const ctx=texture.getContext();
   for(let y=0;y<128;y++) for(let x=0;x<128;x++){
-    const v=Math.floor(218+hash(x,y,SEED+7)*37);
+    const v=Math.floor(188+hash(x,y,SEED+7)*48+hash(Math.floor(x/4),Math.floor(y/4),SEED+8)*19);
     ctx.fillStyle='rgb('+v+','+v+','+v+')';ctx.fillRect(x,y,1,1);
   }
   texture.update();mat.diffuseTexture=texture;
   // The world field remains high resolution; rendering uses three mesh
   // resolutions per chunk. This is purely visual and never changes terrain data.
-  const chunks:{cx:number;cz:number;levels:Mesh[];active:number}[]=[];
+  const chunks:{cx:number;cz:number;x0:number;z0:number;w:number;d:number;levels:Mesh[];active:number;detail?:Mesh}[]=[];
   const tile=64;
-  for(let z0=0;z0<NZ;z0+=tile) for(let x0=0;x0<NX;x0+=tile){
-    const w=Math.min(tile,NX-x0),d=Math.min(tile,NZ-z0);
-    const levels:Mesh[]=[];
-    for (const step of [1,2,4]){
+  function meshAt(x0:number,z0:number,w:number,d:number,step:number){
       const positions:number[]=[],indices:number[]=[],colors:number[]=[],normals:number[]=[],uvs:number[]=[];
       const cols=w/step,rows=d/step;
       function vert(x:number,z:number,lower=0){
         const index=positions.length/3,h=terrain.heightAt(x,z);
         positions.push(x,h-lower,z);
-        const n=new Vector3(terrain.heightAt(x-DX,z)-terrain.heightAt(x+DX,z),2*DX, (terrain.heightAt(x,z-DZ)-terrain.heightAt(x,z+DZ))*DX/DZ).normalize();
+        const sample=2;
+        const n=new Vector3(terrain.heightAt(x-sample,z)-terrain.heightAt(x+sample,z),2*sample,terrain.heightAt(x,z-sample)-terrain.heightAt(x,z+sample)).normalize();
         normals.push(n.x,n.y,n.z);
-        colors.push(...terrain.color(x,z),1);uvs.push(x/12,z/12);
+        colors.push(...terrain.color(x,z),1);uvs.push(x/5,z/5);
         return index;
       }
       for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){
@@ -61,18 +59,36 @@ export function makeTerrain(scene:Scene, terrain:Terrain){
       const mesh=new Mesh('land-'+x0+'-'+z0+'-lod'+step,scene),data=new VertexData();
       data.positions=positions;data.indices=indices;data.normals=normals;data.colors=colors;data.uvs=uvs;
       data.applyToMesh(mesh);mesh.material=mat;mesh.isPickable=false;
-      mesh.freezeWorldMatrix();mesh.setEnabled(false);levels.push(mesh);
-    }
-    chunks.push({cx:(x0+w/2)*DX-WIDTH/2,cz:(z0+d/2)*DZ-DEPTH/2,levels,active:-1});
+      mesh.freezeWorldMatrix();mesh.setEnabled(false);return mesh;
+  }
+  for(let z0=0;z0<NZ;z0+=tile)for(let x0=0;x0<NX;x0+=tile){
+    const w=Math.min(tile,NX-x0),d=Math.min(tile,NZ-z0);
+    const levels=[1,2,4].map(step=>meshAt(x0,z0,w,d,step));
+    chunks.push({cx:(x0+w/2)*DX-WIDTH/2,cz:(z0+d/2)*DZ-DEPTH/2,x0,z0,w,d,levels,active:-1});
   }
   return {
+    get closeChunks(){return chunks.filter(c=>c.detail).length;},
     update(p:Vector3){
+      const altitude=p.y-Math.max(0,terrain.heightAt(p.x,p.z));
+      // At walking height, refine only the nearest terrain chunks to ~4 m.
+      // One creation per frame, at most four resident close chunks. Same
+      // authoritative surface sampler, so no alternate terrain underfoot.
+      const close=altitude<55?chunks.map(c=>({c,dist:Math.hypot(
+        Math.max(0,Math.abs(p.x-c.cx)-c.w*DX/2),
+        Math.max(0,Math.abs(p.z-c.cz)-c.d*DZ/2))})).filter(v=>v.dist<95)
+        .sort((a,b)=>a.dist-b.dist).slice(0,4).map(v=>v.c):[];
+      const needed=new Set(close);
+      for(const c of chunks)if(c.detail&&!needed.has(c)){
+        c.detail.dispose();c.detail=undefined;c.active=-1;
+      }
+      const next=close.find(c=>!c.detail);
+      if(next)next.detail=meshAt(next.x0,next.z0,next.w,next.d,.5);
       for(const c of chunks){
         const dist=Math.hypot(p.x-c.cx,p.z-c.cz,Math.max(0,p.y-40));
-        const level=dist<720?0:dist<1750?1:2;
+        const level=c.detail?3:dist<720?0:dist<1750?1:2;
         if(level===c.active)continue;
-        if(c.active>=0)c.levels[c.active].setEnabled(false);
-        c.levels[level].setEnabled(true);c.active=level;
+        if(c.active>=0&&c.active<3)c.levels[c.active].setEnabled(false);
+        (level===3?c.detail!:c.levels[level]).setEnabled(true);c.active=level;
       }
     },
   };

@@ -35,6 +35,9 @@ Development work should be based on the latest explicit owner request, current m
 | D-016 | Early playable target | Proposal | Small coastal community, gestures/trade, a workshop, a tangible innovation and one NPC who can learn and perform useful work. This is a candidate future test, not the current task. |
 | D-017 | Art direction | Proposal / current placeholder | Atmospheric, coherent stylised low-poly 3D instead of expensive realism. Current procedural models and materials are prototypes only; final style not selected. |
 | D-018 | Testing and architecture | Current engineering direction | One authoritative world state and coordinate system, independent deterministic domain logic, renderer and UI separated; automated tests and browser checks, later long-run simulations. Avoid feature duplication and island implementations (DSM lessons). |
+| D-019 | Repository continuity | Current direction | Owner explicitly: **GitHub is the truth.** Use PRs, documented coding sessions and handovers before switching chats; a fresh session must be able to continue from GitHub without the prior chat. |
+| D-020 | Human-scale survey | Current implementation / experiment | The owner reiterated eventual direct control of one 3D protagonist in third person. Terrain work must support that perspective. World Lab 0.2 adds a 1.70 m terrain-following diagnostic camera (G) with slowed movement, not a character controller or confirmed gameplay speed. |
+| D-021 | Relief and near detail | Current implementation / experiment | Lower, broader hills and a flatter western region, vector-seeded coast field at twice the baseline sampling density, one continuous height query, bounded nearby finer mesh and procedural ground cover. 1:55 and modern outline stay provisional; no historical coastline invented. |
 
 ## Important open design questions
 
@@ -57,6 +60,9 @@ Do not answer them by inventing decisions. Discuss with the owner, run a small i
 - **2026-12-27 — world-building instruction:** Owner asked to create a repo and start with the geographical/world feasibility gate, exploring the Cimbrian peninsula in a 3D free-camera prototype first.
 - **2026-12-27 — World Lab 0.1.0:** Public repo, browser terrain, procedural vegetation, free camera, LOD, and free GitHub Pages deployment established. Synthetic geography is explicitly temporary. Builds, geographic tests and browser flight tests succeeded; the prototype itself has not yet been accepted as the final scale/art direction by the owner.
 - **2026-12-27 — documentation:** Owner explicitly requested the game concept, vision and agreements be saved in the repo so future sessions do not rely on the current chat. This document and the game vision capture the discussion; they do not extend the approved implementation scope.
+
+- **2026-12-27 — continuity and near-ground direction:** Owner confirmed GitHub as source of truth and requested handovers/PRs prepared for subsequent chats. Continue the existing terrain plan and keep the eventual single 3D third-person protagonist in mind. No approval to implement unrelated gameplay.
+- **2026-12-27 — World Lab 0.2.0 experiment:** The intent is to improve the coast sampling, coastal slope, regional relief, foliage silhouette and local terrain detail. Added a 1.70 m camera inspection mode without introducing a second world model or a player entity. See [WORLD_BUILDING.md](WORLD_BUILDING.md) and [HANDOVER.md](HANDOVER.md) for implementation and verification.
 
 ## Updating
 

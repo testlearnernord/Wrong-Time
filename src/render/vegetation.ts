@@ -12,24 +12,36 @@ import { hash, smooth } from '../world/noise';
 
 const TILE=144, RADIUS=5;
 interface Tree {x:number;y:number;z:number;s:number;angle:number;kind:number;}
-interface Patch {parts:Mesh[];trees:number}
+interface Patch {parts:Mesh[];trees:number;near:boolean}
 export class Vegetation {
   private patches=new Map<string,Patch>();
   private center='';
-  private readonly templates:Mesh[];
-  private pending:{x:number;z:number;key:string}[]=[];
+  private readonly templates:Mesh[][];
+  private pending:{x:number;z:number;key:string;near:boolean}[]=[];
   constructor(private scene:Scene,private terrain:Terrain){
     const mat=(name:string,c:string)=>{
       const m=new StandardMaterial(name,scene);m.diffuseColor=Color3.FromHexString(c);
       m.specularColor=Color3.Black();return m;
     };
-    const bark=mat('bark','#65513D'),oak=mat('oak canopy','#526F37'),birch=mat('birch canopy','#75864C'),pine=mat('pine canopy','#375842');
-    const trunk=CreateCylinder('trunk source',{height:4.2,diameterTop:.24,diameterBottom:.48,tessellation:6},scene);trunk.material=bark;
-    const round=CreateIcoSphere('oak source',{radius:2.7,subdivisions:1,flat:true},scene);round.material=oak;
-    const light=CreateIcoSphere('birch source',{radius:2.35,subdivisions:1,flat:true},scene);light.material=birch;
-    const cone=CreateCylinder('pine source',{height:6.8,diameterTop:.06,diameterBottom:4.5,tessellation:7},scene);cone.material=pine;
-    this.templates=[trunk,round,light,cone];
-    for(const t of this.templates){t.setEnabled(false);t.isPickable=false;}
+    const bark=mat('bark','#65513D'),oak=mat('oak canopy','#425D34'),birch=mat('birch canopy','#687E43'),pine=mat('pine canopy','#375842');
+    const trunk=CreateCylinder('trunk source',{height:4.7,diameterTop:.17,diameterBottom:.48,tessellation:7},scene);trunk.material=bark;
+    function crown(name:string,material:StandardMaterial,radius:number,offsets:number[][],subdivisions:number){
+      const lobes=offsets.map(([x,y,z,s])=>{
+        const m=CreateIcoSphere(name+' lobe',{radius,subdivisions,flat:false},scene);
+        m.position.set(x,y,z);m.scaling.setAll(s);m.material=material;return m;
+      });
+      const merged=Mesh.MergeMeshes(lobes,true,false)!;merged.name=name;merged.material=material;return merged;
+    }
+    const round=crown('oak source',oak,2.1,[[-1.2,-.25,0,.98],[1.1,-.15,.35,1],[0,1.35,-.35,1.04]],2);
+    const light=crown('birch source',birch,1.85,[[-.55,-.4,.15,1],[.6,.65,-.25,.84],[-.2,1.6,0,.68]],2);
+    const lower=CreateCylinder('pine lower',{height:4.6,diameterTop:.45,diameterBottom:3.9,tessellation:9},scene);
+    const upper=CreateCylinder('pine upper',{height:4.4,diameterTop:.06,diameterBottom:2.9,tessellation:8},scene);upper.position.y=2.2;
+    const cone=Mesh.MergeMeshes([lower,upper],true,false)!;cone.name='pine source';cone.material=pine;
+    const farOak=crown('far oak',oak,2.1,[[-1.2,-.25,0,.98],[1.1,-.15,.35,1],[0,1.35,-.35,1.04]],1);
+    const farBirch=crown('far birch',birch,1.85,[[-.55,-.4,.15,1],[.6,.65,-.25,.84],[-.2,1.6,0,.68]],1);
+    const farPine=CreateCylinder('far pine',{height:6.8,diameterTop:.06,diameterBottom:3.9,tessellation:7},scene);farPine.material=pine;
+    this.templates=[[trunk,farOak,farBirch,farPine],[trunk,round,light,cone]];
+    for(const t of new Set(this.templates.flat())){t.setEnabled(false);t.isPickable=false;}
   }
   update(x:number,z:number,altitude:number){
     const cx=Math.floor(x/TILE),cz=Math.floor(z/TILE),active=altitude<450;
@@ -41,7 +53,8 @@ export class Vegetation {
         for(let dz=-RADIUS;dz<=RADIUS;dz++)for(let dx=-RADIUS;dx<=RADIUS;dx++){
           if(dx*dx+dz*dz>(RADIUS+.6)*(RADIUS+.6))continue;
           const tx=cx+dx,tz=cz+dz,key=tx+','+tz;desired.add(key);
-          if(!this.patches.has(key))this.pending.push({x:tx,z:tz,key});
+          const near=dx*dx+dz*dz<=2;
+          if(this.patches.get(key)?.near!==near)this.pending.push({x:tx,z:tz,key,near});
         }
         this.pending.sort((a,b)=>(a.x-cx)**2+(a.z-cz)**2-((b.x-cx)**2+(b.z-cz)**2));
       }
@@ -51,10 +64,12 @@ export class Vegetation {
     }
     // A bounded creation budget prevents sudden multi-second stalls.
     for(let i=0;i<3&&this.pending.length;i++){
-      const p=this.pending.shift()!;this.patches.set(p.key,this.buildPatch(p.x,p.z));
+      const p=this.pending.shift()!,old=this.patches.get(p.key);
+      if(old)for(const m of old.parts)m.dispose();
+      this.patches.set(p.key,this.buildPatch(p.x,p.z,p.near));
     }
   }
-  private buildPatch(tx:number,tz:number):Patch{
+  private buildPatch(tx:number,tz:number,near:boolean):Patch{
     const trees:Tree[]=[];
     const spacing=6,cells=TILE/spacing;
     for(let j=0;j<cells;j++)for(let i=0;i<cells;i++){
@@ -72,7 +87,7 @@ export class Vegetation {
     for(let kind=0;kind<4;kind++){
       const chosen=kind===0?trees:trees.filter(t=>t.kind===kind);
       if(!chosen.length)continue;
-      const mesh=this.templates[kind].clone('vegetation-'+tx+'-'+tz+'-'+kind,null,true)!;
+      const mesh=this.templates[near?1:0][kind].clone('vegetation-'+tx+'-'+tz+'-'+kind,null,true)!;
       // Babylon clones share their geometry by default. Per-patch thin-instance
       // world-matrix buffers must not overwrite those of another patch.
       mesh.makeGeometryUnique();
@@ -80,14 +95,14 @@ export class Vegetation {
       const buffer=new Float32Array(chosen.length*16);
       for(let i=0;i<chosen.length;i++){
         const t=chosen[i],sy=kind===2?1.27:kind===3?1.10:1;
-        const pos=new Vector3(t.x,t.y+(kind===0?2.1:kind===3?5:4.5)*t.s,t.z);
+        const pos=new Vector3(t.x,t.y-.22+(kind===0?2.35:kind===3?4.7:4.45)*t.s,t.z);
         Matrix.Compose(new Vector3(t.s,t.s*sy,t.s),Quaternion.RotationAxis(Vector3.Up(),t.angle),pos).copyToArray(buffer,i*16);
       }
       mesh.thinInstanceSetBuffer('matrix',buffer,16,true);
       mesh.thinInstanceRefreshBoundingInfo();mesh.freezeWorldMatrix();
       parts.push(mesh);
     }
-    return {parts,trees:trees.length};
+    return {parts,trees:trees.length,near};
   }
   get treePatches(){return this.patches.size;}
   get treeCount(){return Array.from(this.patches.values()).reduce((sum,p)=>sum+p.trees,0);}
