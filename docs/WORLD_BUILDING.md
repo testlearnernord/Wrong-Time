@@ -1,9 +1,9 @@
-# World building — milestone 0.2
+# World building — milestone 0.3
 
 ## Intent
 Prove that a geographically recognizable, continuous Cimbrian peninsula can be explored at both elevated and human-scale camera heights. The world is the experiment, not yet the game. Eventually the same world is navigated by one individually controlled human-scale 3D protagonist in third person, not a separate strategy map.
 
-## Current implementation
+## Previous 0.2 implementation (historical baseline)
 - One continuous projected region, 1:55 horizontal compression (~4.4 × 8.9 km). Game metres remain metre-sized for the future character, vegetation and structures. This compression ratio is provisional.
 - Natural Earth modern 1:10m land outlines; temporary data scaffold, not 3000 BCE reconstruction. The new coast distance field (1024 × 2048 cells) is rasterized from the same vector polygons; precise distances to segments seed the coastal band, then chamfer propagation covers inland and offshore. Artificial clip edges do not seed beaches.
 - Baseline 512 × 1024 regional fields for relief, moisture proxies and forest; one continuous Terrain.heightAt / coastAt / ground query. Coastal elevation is continuous at sea level, west lower and flatter, east more gently rolling. Purely synthetic hill heights (observed peak ~39.7 game m; western inland sample mean ~6.1 m vs eastern ~17.2 m). Numbers are implementation diagnostics, NOT real survey measurements.
@@ -31,3 +31,14 @@ The improved relief is a qualitative artistic approximation. Research informs th
 Actual walking character, collisions beyond flight terrain clearance, finer collision-grade terrain, true rivers and lake hydrology, seasons/weather/audio, historical settlements, economy, NPCs, inventory, language, technologies, time travel story, archaeology and multiplayer.
 
 Do not infer that the full game concept has been approved. Decisions need iterative playtesting and owner feedback.
+
+## 0.3 scale and adaptive terrain experiment
+
+- Geographic rectangle now approximately 24 × 49 km at 1:10. Props, terrain vertical relief and ground eye height remain human-scale. Overview altitude, far clipping plane, water extent and flight controls adapt to the larger dimensions.
+- 128 coarse geographic roots, subdivided into four children as the camera approaches. A complete child set replaces its parent in the same frame. Maximum 640 resident nodes including parents; maximum four new nodes per frame. Finest depth 6, 32×32 segments at approximately 1.5 m spacing. Parent meshes remain cached only while their descendants are resident; distant descendants are disposed. Hysteresis reduces boundary churn. Skirts mitigate LOD seams, not a mathematical watertightness guarantee.
+- Shared continuous height, coast and biome sampler retained. Higher-resolution coast raster (2048 × 4096 cells) still uses modern vector data; source accuracy and coarse regional elevation grid are limitations. No real DEM or palaeogeographic claims.
+- Larger clustered forest patches, bounded sparse distant canopy LOD (no trunks), denser local ground cover, procedural sky with cloud noise, sun and water glints. No external assets or paid infrastructure. Distant landscape silhouettes and fog remain approximations; no shadow mapping or physical water simulation.
+- Ground survey 1.70 m, 1.4 m/s and 4.5 m/s boost, still diagnostic and able to cross water. Actual third-person character, collision, and gameplay remain deferred.
+- Verify CI and screenshots from browser workflow; measure owner FPS, shoreline fidelity, pop-in, visual ground-sampler error, and travel scale before selecting final settings. The increased raster resolution and near-mesh churn need profiling.
+
+Visual regression follow-up: select a deterministic coastal survey viewpoint within 720 game metres of the Kiel anchor, facing open water; fade high-frequency waves with distance; avoid a singular cloud projection; shared procedural bark/leaf textures and near trunk branches. This is not a fixed player spawn, accurate ancient site, or final art style.

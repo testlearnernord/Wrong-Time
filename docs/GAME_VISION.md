@@ -2,7 +2,7 @@
 
 **Concept snapshot:** 2026-12-27  
 **Status:** living design document / exploratory, not an approved feature specification  
-**Current milestone:** World Lab 0.2.0 — geographic world-building, free flight and human-scale ground survey  
+**Current milestone:** World Lab 0.3.0 — geographic world-building, free flight and human-scale ground survey  
 **Owner:** the project owner decides what becomes game design, what changes, and what is dropped.
 
 This document preserves the original concept and subsequent design discussion so a new development session can pick up the project without relying on chat history. It records both the owner's ideas and the assistant's suggestions. Nothing here authorizes implementing every listed mechanic. Some ideas may be incompatible, unfun, or unaffordable; they should be tested, revised or discarded.
@@ -55,7 +55,7 @@ The tone is grounded, raw and atmospheric, with room for dry humour. The contras
 
 The owner explicitly wants to test a credible **continuous 3D Cimbrian peninsula** before investing in major gameplay systems. It should be possible to fly across the world, inspect its coastline from above, and descend to assess human-scale terrain. The first prototype uses a free-flight camera (WASD, Shift, mouse, altitude controls and overview map).
 
-The current 1:55 horizontal compression is an engineering experiment, not final map scale. The displayed world is roughly 4.4 × 8.9 km including water, based on modern Natural Earth land outlines and synthetic relief. Vertical scale is independent. A recognizable modern outline is a starting point for testing, not an accurate 3000 BCE shoreline.
+The 1:55 prototype felt too compressed from human height. The owner approved testing 1:10 (approximately 24 × 49 km including water) using the same continuous world and metre-sized props. It is not the final scale. Modern Natural Earth land outlines and synthetic relief remain temporary. Vertical scale is independent. A recognizable modern outline is a starting point for testing, not an accurate 3000 BCE shoreline.
 
 Potential approaches considered:
 

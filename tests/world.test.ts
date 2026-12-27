@@ -3,14 +3,16 @@ import assert from 'node:assert/strict';
 import { WIDTH, DEPTH, BOUNDS, LAND_RINGS, project,unproject,LOCATIONS } from '../src/world/geography';
 import { Terrain, NX,NZ } from '../src/world/terrain';
 import { hash,fbm } from '../src/world/noise';
+import { rootTiles,splitTile,tileSegments,shouldSplit,MAX_DEPTH,MAX_RESIDENT_NODES } from '../src/world/terrain-lod';
+import { coastalSurveyView } from '../src/world/survey';
 
 const t=new Terrain();
 test('projection is round-trip accurate; world dimensions are geographically proportional',()=>{
   const p=project(10.137,54.323),g=unproject(p.x,p.z);
   assert.ok(Math.abs(g.lon-10.137)<1e-8);
   assert.ok(Math.abs(g.lat-54.323)<1e-8);
-  assert.ok(WIDTH>4000&&WIDTH<5000);
-  assert.ok(DEPTH>8500&&DEPTH<10000);
+  assert.ok(WIDTH>23000&&WIDTH<26000);
+  assert.ok(DEPTH>48000&&DEPTH<50000);
   assert.ok(BOUNDS.north>57.8);
 });
 test('recognizable mainland, surrounding seas, and islands',()=>{
@@ -51,12 +53,12 @@ test('vector shoreline remains close to sea level and agrees with ground queries
   for(const poly of LAND_RINGS)for(const ring of poly)for(let k=0;k<ring.length-1;k++){
     const a=ring[k],b=ring[k+1],x=(a.x+b.x)/2,z=(a.z+b.z)/2;
     if(Math.abs(x)>WIDTH/2-12||Math.abs(z)>DEPTH/2-12||Math.hypot(a.x-b.x,a.z-b.z)<1)continue;
-    assert.ok(Math.abs(t.coastAt(x,z))<5,'shore midpoint too far from vector coast');
-    assert.ok(Math.abs(t.heightAt(x,z))<1.5,'shore height should approach sea level');
+    assert.ok(Math.abs(t.coastAt(x,z))<15,'shore midpoint too far from vector coast');
+    assert.ok(Math.abs(t.heightAt(x,z))<2.5,'shore height should approach sea level');
     checked++;
   }
   assert.ok(checked>100);
-  for(let z=-DEPTH/2;z<DEPTH/2;z+=19.3)for(let x=-WIDTH/2;x<WIDTH/2;x+=17.7){
+  for(let z=-DEPTH/2;z<DEPTH/2;z+=97.3)for(let x=-WIDTH/2;x<WIDTH/2;x+=89.7){
     const g=t.ground(x,z);assert.equal(g.height>0,g.coast>0);
     assert.ok(Number.isFinite(g.height));
   }
@@ -70,4 +72,42 @@ test('western inland is gentler than eastern moraine-inspired relief',()=>{
   const mean=(a:number[])=>a.reduce((s,n)=>s+n,0)/a.length;
   assert.ok(west.length>100&&east.length>100);
   assert.ok(mean(west)<10&&mean(east)>mean(west)*1.8);
+});
+
+test('adaptive terrain covers the whole rectangle with matching child boundaries and human-scale finest mesh',()=>{
+  const roots=rootTiles(NX,NZ);
+  assert.equal(roots.length,128);
+  const area=roots.reduce((s,t)=>s+t.w*t.d,0);
+  assert.ok(Math.abs(area-WIDTH*DEPTH)<.001*area);
+  let tile=roots[0];
+  for(let depth=0;depth<MAX_DEPTH;depth++){
+    const children=splitTile(tile);
+    assert.equal(children.length,4);
+    assert.equal(children[0].x0+children[0].w,children[1].x0);
+    assert.equal(children[0].z0+children[0].d,children[2].z0);
+    assert.ok(shouldSplit(tile,tile.x0,tile.z0,1.7));
+    assert.ok(!shouldSplit(tile,tile.x0,tile.z0,DEPTH));
+    tile=children[0];
+  }
+  assert.ok(Math.max(tile.w,tile.d)/tileSegments(tile)<1.6);
+  assert.ok(!shouldSplit(tile,tile.x0,tile.z0,0));
+  assert.ok(MAX_RESIDENT_NODES<1000);
+});
+test('ground travel is not a two-minute crossing of regional distances',()=>{
+  const kiel=project(10.137,54.323),eckernfoerde=project(9.838,54.468),luebeck=project(10.687,53.866);
+  const distance=(a:{x:number;z:number},b:{x:number;z:number})=>Math.hypot(a.x-b.x,a.z-b.z);
+  assert.ok(distance(kiel,eckernfoerde)/1.4>1200);
+  assert.ok(distance(kiel,luebeck)/1.4>3600);
+  assert.ok(distance(kiel,eckernfoerde)/4.5>360);
+});
+
+test('Kiel survey finds repeatable dry land facing the water near the original anchor',()=>{
+  const anchor=project(10.125,54.393);
+  const a=coastalSurveyView(t,anchor,110),b=coastalSurveyView(t,anchor,110);
+  assert.deepEqual(a,b);
+  assert.ok(a.coastal);
+  assert.ok(Math.hypot(a.x-anchor.x,a.z-anchor.z)<=720);
+  assert.ok(t.heightAt(a.x,a.z)>0);
+  const angle=a.bearing*Math.PI/180;
+  assert.ok(t.coastAt(a.x+Math.sin(angle)*100,a.z+Math.cos(angle)*100)<0);
 });

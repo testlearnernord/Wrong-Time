@@ -11,6 +11,7 @@ import { makeTerrain,makeSea } from './render/landscape';
 import { Vegetation } from './render/vegetation';
 import { GroundCover } from './render/groundcover';
 import { Flight } from './render/flight';
+import { makeSky } from './render/sky';
 import './style.css';
 
 const byId=<T extends HTMLElement>(id:string)=>document.getElementById(id) as T;
@@ -39,14 +40,15 @@ async function boot(){
   const engine=new Engine(canvas,true,{preserveDrawingBuffer:false,stencil:false,adaptToDeviceRatio:false},true);
   engine.setHardwareScalingLevel(Math.max(1,window.devicePixelRatio/1.5));
   const scene=new Scene(engine);
-  const haze=new Color3(.64,.72,.74);scene.clearColor=new Color4(haze.r,haze.g,haze.b,1);scene.fogColor=haze;scene.fogMode=Scene.FOGMODE_EXP2;scene.fogDensity=.00085;
+  const haze=new Color3(.65,.75,.80);scene.clearColor=new Color4(haze.r,haze.g,haze.b,1);scene.fogColor=haze;scene.fogMode=Scene.FOGMODE_EXP2;scene.fogDensity=.00085;
   scene.ambientColor=new Color3(.58,.58,.54);
   const camera=new UniversalCamera('Free survey camera',new Vector3(0,100,0),scene);
-  camera.minZ=.55;camera.maxZ=48000;camera.fov=1.05;scene.activeCamera=camera;
+  camera.minZ=.25;camera.maxZ=DEPTH*3;camera.fov=1.05;scene.activeCamera=camera;
   const skyLight=new HemisphericLight('Baltic sky',new Vector3(0,1,0),scene);
-  skyLight.intensity=.93;skyLight.diffuse=new Color3(.95,.97,1);skyLight.groundColor=new Color3(.35,.38,.30);
+  skyLight.intensity=.85;skyLight.diffuse=new Color3(.95,.97,1);skyLight.groundColor=new Color3(.35,.38,.30);
   const sun=new DirectionalLight('Low afternoon sun',new Vector3(.65,-.48,.35),scene);
-  sun.intensity=1.05;sun.diffuse=new Color3(1,.87,.68);
+  sun.intensity=1.18;sun.diffuse=new Color3(1,.87,.68);
+  const sky=makeSky(scene);
   const landscape=makeTerrain(scene,terrain);
   const sea=makeSea(scene,terrain);
   const vegetation=new Vegetation(scene,terrain),cover=new GroundCover(scene,terrain),flight=new Flight(camera,canvas,terrain);
@@ -99,7 +101,7 @@ async function boot(){
       survey.textContent=flight.groundSurvey?'Flugkamera (G)':'Bodenansicht (G)';
       survey.setAttribute('aria-pressed',pressed);
     }
-    byId('world-status').textContent=(flight.groundSurvey?'BODENANSICHT · ':'GELÄNDE 1:55 · ')+(gr.height<0?'WASSER':{shore:'KÜSTE',marsh:'MARSCH',meadow:'WIESE',woodland:'WALD',heath:'HEIDE',water:'WASSER'}[gr.biome]);
+    byId('world-status').textContent=(flight.groundSurvey?'BODENANSICHT · ':'GELÄNDE 1:10 · ')+(gr.height<0?'WASSER':{shore:'KÜSTE',marsh:'MARSCH',meadow:'WIESE',woodland:'WALD',heath:'HEIDE',water:'WASSER'}[gr.biome]);
     ctx.drawImage(mapBg,0,0);
     for(const l of LOCATIONS){
       const xy=project(l.lon,l.lat),px=(xy.x/WIDTH+.5)*map.width,py=(.5-xy.z/DEPTH)*map.height;
@@ -114,6 +116,9 @@ async function boot(){
     canvas.dataset.survey=String(flight.groundSurvey);
     canvas.dataset.clearance=(p.y-Math.max(0,gr.height)).toFixed(2);
     canvas.dataset.closeChunks=String(landscape.closeChunks);
+    canvas.dataset.terrainNodes=String(landscape.residentNodes);
+    canvas.dataset.terrainLeaves=String(landscape.activeLeaves);
+    canvas.dataset.terrainCreated=String(landscape.createdNodes);
     canvas.dataset.groundCover=String(cover.count);
     canvas.dataset.treeCount=String(vegetation.treeCount);
     canvas.dataset.cameraX=p.x.toFixed(2);canvas.dataset.cameraY=p.y.toFixed(2);canvas.dataset.cameraZ=p.z.toFixed(2);
@@ -123,8 +128,9 @@ async function boot(){
     time+=dt;flight.update(dt);
     const p=camera.position;
     // Raise the near clipping plane at survey altitude for depth precision.
-    camera.minZ=Math.max(.55,p.y/150);
-    scene.fogDensity=.00085/(1+Math.max(0,p.y-100)/180);
+    camera.minZ=Math.max(.25,p.y/200);
+    scene.fogDensity=.00035/(1+Math.max(0,p.y-100)/300);
+    sky.setFloat('time',time);
     sea.setFloat('time',time);sea.setVector3('cameraPosition',p);sea.setColor3('fogColor',haze);sea.setFloat('fogDensity',scene.fogDensity);
     frameCount++;landscape.update(p);vegetation.update(p.x,p.z,p.y);cover.update(p.x,p.z,p.y-Math.max(0,terrain.heightAt(p.x,p.z)));
     scene.render();
