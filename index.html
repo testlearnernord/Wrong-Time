@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#172720">
+  <title>Wrong Time — World Lab</title>
+</head>
+<body>
+  <canvas id="world" aria-label="Dreidimensionale Landschaft der Kimbrischen Halbinsel" tabindex="0"></canvas>
+  <div id="loading" role="status"><div><p class="eyebrow">WRONG TIME</p><h1>Die Welt entsteht.</h1><p id="load-status">Küstenlinien und Höhenprofil werden vorbereitet …</p><div class="loader"><i></i></div></div></div>
+  <main id="hud" hidden>
+    <header class="title-panel">
+      <div class="eyebrow"><span class="live-dot"></span> WORLD LAB · 0.1.0</div>
+      <h1>Wrong Time</h1>
+      <div class="subtitle">Kimbrische Halbinsel <span>·</span> ca. 3000 v. Chr.</div>
+      <div class="region" id="region">Kieler Förde</div>
+      <div class="coordinates" id="coordinates">—</div>
+    </header>
+    <div class="compass" aria-label="Kompass"><span class="compass-tick"></span><strong id="heading">S</strong><small id="degrees">180°</small></div>
+    <aside class="map-panel">
+      <div class="map-heading"><span>REGIONSKARTE</span><span class="north">↑ N</span></div>
+      <div class="map-viewport">
+        <canvas id="map" width="270" height="490" aria-label="Geografische Übersicht. Zum Springen anklicken."></canvas>
+        <span class="map-water west">NORDSEE</span><span class="map-water east">OSTSEE</span>
+      </div>
+      <div class="map-actions"><button id="overview">Gesamtansicht</button><button id="home">Kiel</button></div>
+      <label class="sr-only" for="location">Region auswählen</label><select id="location" aria-label="Region auswählen"></select>
+      <div class="map-note">Moderne Küstenbasis · stilisiertes Relief</div>
+    </aside>
+    <div class="reticle" aria-hidden="true"></div>
+    <div id="notice" class="notice" hidden></div>
+    <footer class="flight-panel">
+      <div class="flight-metrics">
+        <div><small>HÖHE Ü. NN</small><strong id="altitude">—</strong></div>
+        <div><small>TEMPO</small><strong id="speed">—</strong></div>
+        <div><small>FPS</small><strong id="fps">—</strong></div>
+      </div>
+      <div class="control-list">
+        <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Fliegen</span>
+        <span><kbd>Shift</kbd> Schub</span>
+        <span><kbd>Q</kbd><kbd>E</kbd> Höhe</span>
+        <span><kbd>M</kbd> Karte</span>
+        <span><kbd>R</kbd> Kiel</span>
+        <span>Maus · Blick / Rad · Tempo</span>
+      </div>
+      <div class="mouse-hint" id="mouse-hint">Klick in die Welt, um die Kamera frei zu steuern · Esc löst die Maus</div>
+    </footer>
+    <div class="world-status" id="world-status">GELÄNDEPROTOTYP</div>
+  </main>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

@@ -1,0 +1,125 @@
+import { Engine } from '@babylonjs/core/Engines/engine';
+import { Scene } from '@babylonjs/core/scene';
+import { UniversalCamera } from '@babylonjs/core/Cameras/universalCamera';
+import { Vector3 } from '@babylonjs/core/Maths/math.vector';
+import { Color3, Color4 } from '@babylonjs/core/Maths/math.color';
+import { HemisphericLight } from '@babylonjs/core/Lights/hemisphericLight';
+import { DirectionalLight } from '@babylonjs/core/Lights/directionalLight';
+import { Terrain } from './world/terrain';
+import { WIDTH,DEPTH,LOCATIONS,project,unproject,regionName, type LocationId } from './world/geography';
+import { makeTerrain,makeSea } from './render/landscape';
+import { Vegetation } from './render/vegetation';
+import { Flight } from './render/flight';
+import './style.css';
+
+const byId=<T extends HTMLElement>(id:string)=>document.getElementById(id) as T;
+const canvas=byId<HTMLCanvasElement>('world');
+const status=byId('load-status');
+const nextPaint=()=>new Promise<void>(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r())));
+const map=byId<HTMLCanvasElement>('map'),ctx=map.getContext('2d')!;
+const sel=byId<HTMLSelectElement>('location');
+function drawMapBackground(terrain:Terrain){
+  const c=document.createElement('canvas');c.width=map.width;c.height=map.height;
+  const g=c.getContext('2d')!,im=g.createImageData(c.width,c.height);
+  for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++){
+    const wx=(x/c.width-.5)*WIDTH,wz=(.5-y/c.height)*DEPTH,gr=terrain.ground(wx,wz);
+    const color=gr.height<0?[42,74,85]:terrain.color(wx,wz,gr).map(v=>Math.floor(70+v*220));
+    const i=(y*c.width+x)*4;im.data.set([...color,255],i);
+  }
+  g.putImageData(im,0,0);
+  return c;
+}
+async function boot(){
+  if(!Engine.isSupported())throw new Error('WebGL wird von diesem Browser nicht unterstützt.');
+  await nextPaint();
+  const terrain=new Terrain();
+  status.textContent='Gelände, Küstenwasser und Beleuchtung werden aufgebaut …';
+  await nextPaint();
+  const engine=new Engine(canvas,true,{preserveDrawingBuffer:false,stencil:false,adaptToDeviceRatio:false},true);
+  engine.setHardwareScalingLevel(Math.max(1,window.devicePixelRatio/1.5));
+  const scene=new Scene(engine);
+  const haze=new Color3(.64,.72,.74);scene.clearColor=new Color4(haze.r,haze.g,haze.b,1);scene.fogColor=haze;scene.fogMode=Scene.FOGMODE_EXP2;scene.fogDensity=.00085;
+  scene.ambientColor=new Color3(.58,.58,.54);
+  const camera=new UniversalCamera('Free survey camera',new Vector3(0,100,0),scene);
+  camera.minZ=.55;camera.maxZ=48000;camera.fov=1.05;scene.activeCamera=camera;
+  const skyLight=new HemisphericLight('Baltic sky',new Vector3(0,1,0),scene);
+  skyLight.intensity=.93;skyLight.diffuse=new Color3(.95,.97,1);skyLight.groundColor=new Color3(.35,.38,.30);
+  const sun=new DirectionalLight('Low afternoon sun',new Vector3(.65,-.48,.35),scene);
+  sun.intensity=1.28;sun.diffuse=new Color3(1,.87,.68);
+  makeTerrain(scene,terrain);
+  const sea=makeSea(scene,terrain);
+  const vegetation=new Vegetation(scene,terrain),flight=new Flight(camera,canvas,terrain);
+  const mapBg=drawMapBackground(terrain);
+  let titleTime=0,time=0,frameCount=0;
+  let noticeTimer:number|undefined;
+  const announce=(message:string)=>{
+    const el=byId('notice');el.textContent=message;el.hidden=false;clearTimeout(noticeTimer);
+    noticeTimer=window.setTimeout(()=>el.hidden=true,2300);
+  };
+  function jump(id:LocationId){flight.goTo(id);sel.value=id;announce(LOCATIONS.find(p=>p.id===id)!.name);}
+  function overview(){flight.overview();announce('Kimbrische Halbinsel · Nordausrichtung');}
+  for(const p of LOCATIONS){const opt=document.createElement('option');opt.value=p.id;opt.textContent=p.name;sel.append(opt);}
+  sel.value='kiel';sel.addEventListener('change',()=>jump(sel.value as LocationId));
+  byId('overview').addEventListener('click',overview);byId('home').addEventListener('click',()=>jump('kiel'));
+  map.addEventListener('click',e=>{
+    const rect=map.getBoundingClientRect();
+    // object-fit:contain can introduce letterboxing in short viewports
+    const scale=Math.min(rect.width/map.width,rect.height/map.height);
+    const px=(e.clientX-rect.left-(rect.width-map.width*scale)/2)/scale;
+    const py=(e.clientY-rect.top-(rect.height-map.height*scale)/2)/scale;
+    if(px<0||py<0||px>map.width||py>map.height)return;
+    const x=(px/map.width-.5)*WIDTH,z=(.5-py/map.height)*DEPTH;flight.mapJump(x,z);
+    announce(regionName(x,z));
+  });
+  document.addEventListener('keydown',e=>{
+    if(e.repeat||e.target instanceof HTMLSelectElement||e.target instanceof HTMLInputElement)return;
+    if(e.code==='KeyM')overview();
+    if(e.code==='KeyR')jump('kiel');
+    if(e.code==='KeyH')byId('hud').hidden=!byId('hud').hidden;
+  });
+  document.addEventListener('pointerlockchange',()=>{
+    byId('mouse-hint').textContent=document.pointerLockElement===canvas?'Freie Kamera aktiv · Esc löst die Maus · H blendet HUD aus':'Klick in die Welt, um die Kamera frei zu steuern · Esc löst die Maus';
+  });
+  const updateHud=()=>{
+    const p=camera.position,coord=unproject(p.x,p.z),gr=terrain.ground(p.x,p.z);
+    const cardinals=['N','NO','O','SO','S','SW','W','NW'];
+    byId('region').textContent=regionName(p.x,p.z);
+    byId('coordinates').textContent=coord.lat.toFixed(3)+'° N · '+coord.lon.toFixed(3)+'° O';
+    byId('heading').textContent=cardinals[Math.round(flight.heading/45)%8];
+    byId('degrees').textContent=Math.round(flight.heading)+'°';
+    byId('altitude').textContent=Math.round(p.y)+' m';
+    byId('speed').textContent=Math.round(flight.movingSpeed)+' m/s';
+    byId('fps').textContent=Math.round(engine.getFps()).toString();
+    byId('world-status').textContent='GELÄNDE 1:55 · '+(gr.height<0?'WASSER':{shore:'KÜSTE',marsh:'MARSCH',meadow:'WIESE',woodland:'WALD',heath:'HEIDE',water:'WASSER'}[gr.biome]);
+    ctx.drawImage(mapBg,0,0);
+    for(const l of LOCATIONS){
+      const xy=project(l.lon,l.lat),px=(xy.x/WIDTH+.5)*map.width,py=(.5-xy.z/DEPTH)*map.height;
+      ctx.fillStyle='#efe6b7';ctx.beginPath();ctx.arc(px,py,2.4,0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle='#1b302c';ctx.lineWidth=1;ctx.stroke();
+    }
+    const mx=(p.x/WIDTH+.5)*map.width,my=(.5-p.z/DEPTH)*map.height;
+    ctx.save();ctx.translate(mx,my);ctx.rotate(flight.heading*Math.PI/180);
+    ctx.beginPath();ctx.moveTo(0,-11);ctx.lineTo(5,6);ctx.lineTo(0,3);ctx.lineTo(-5,6);ctx.closePath();
+    ctx.fillStyle='#fff1ba';ctx.strokeStyle='#16231b';ctx.lineWidth=2;ctx.stroke();ctx.fill();ctx.restore();
+    // Diagnostics are UI-visible and usable by browser smoke tests.
+    canvas.dataset.cameraX=p.x.toFixed(2);canvas.dataset.cameraY=p.y.toFixed(2);canvas.dataset.cameraZ=p.z.toFixed(2);
+  };
+  engine.runRenderLoop(()=>{
+    const dt=Math.min(.05,engine.getDeltaTime()/1000||.016);
+    time+=dt;flight.update(dt);
+    const p=camera.position;
+    scene.fogDensity=.00085/(1+Math.max(0,p.y-100)/180);
+    sea.setFloat('time',time);sea.setVector3('cameraPosition',p);sea.setColor3('fogColor',haze);sea.setFloat('fogDensity',scene.fogDensity);
+    if(frameCount++%2===0)vegetation.update(p.x,p.z,p.y);
+    scene.render();
+    if(time-titleTime>.12){titleTime=time;updateHud();}
+    if(frameCount===1){
+      byId('loading').hidden=true;byId('hud').hidden=false;canvas.dataset.ready='true';updateHud();
+    }
+  });
+  addEventListener('resize',()=>engine.resize());
+}
+boot().catch(err=>{
+  console.error(err);status.textContent='Die Welt konnte nicht geladen werden: '+(err instanceof Error?err.message:String(err));
+  document.querySelector('.loader')?.remove();
+});

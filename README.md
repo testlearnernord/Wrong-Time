@@ -1,2 +1,57 @@
-# Wrong-Time
-A historical sandbox RPG set on the Cimbrian peninsula around 3000 BCE. Starting with a procedural 3D world-building prototype.
+# Wrong Time
+
+**World Lab 0.1.0** — a browser-based 3D terrain and camera prototype for a planned historical sandbox RPG set around 3000 BCE on the Cimbrian peninsula.
+
+This milestone is intentionally a **world-building experiment**, not the game itself. There is no character, combat, crafting, settlement system or story yet.
+
+## Explore
+
+- **WASD** / arrow keys: fly horizontally.
+- **Shift**: boost.
+- **Q / E** (or Ctrl / Space): descend / ascend.
+- Click the world and move the mouse to look around; **Esc** releases the pointer. Drag-to-look also works if pointer lock is unavailable.
+- Mouse wheel adjusts flight speed.
+- **M**: whole-peninsula aerial overview.
+- **R**: return to Kiel.
+- **H**: toggle HUD.
+- Click on the minimap or pick a regional viewpoint to jump there.
+
+## Running locally
+
+Node 22 or 24, npm, and a desktop WebGL-capable browser.
+
+```sh
+npm ci
+npm test
+npm run dev
+```
+
+Open the address printed by Vite. To test the static production build:
+
+```sh
+npm run build
+npm run preview
+```
+
+For browser regression tests: `npx playwright install chromium`, then `npm run test:browser` after building. Set `CHROMIUM_PATH` to an existing Chromium executable if desired.
+
+## Geographic and historical assumptions
+
+- Modern land geometry is derived at build time from [Natural Earth](https://www.naturalearthdata.com/) 1:10m land polygons, supplied through [world-atlas](https://github.com/topojson/world-atlas). Natural Earth data is public domain; see [terms of use](https://www.naturalearthdata.com/about/terms-of-use/).
+- Bounds: 7.60–11.46° E, 53.55–57.96° N. Includes Jutland, Schleswig-Holstein, adjacent islands and coastal waters.
+- Local latitude/longitude projection with **1:55 horizontal compression**; a game metre is not a real geographical metre. World rectangle about 4.4 × 8.9 km. Elevation is independent and stylized.
+- Land/water masks, coast distance, procedural relief, meadow/forest/heath/marsh and seed-based vegetation. Terrain inspired by broad regional contrasts, not surveyed geology.
+- **This is not a palaeogeographic reconstruction.** Shorelines, sea level, rivers, lakes, peatlands, woodland distribution and archaeological sites around 3000 BCE require further research. Modern coastlines are an explicitly temporary geographic scaffold.
+- No third-party art packs, no paid services, no runtime AI or map API, no accounts or telemetry. Geometry and foliage are generated locally. Dependencies are locked; see their licenses.
+
+## Architecture
+
+`scripts/prepare-geography.mjs` extracts and clips the public-domain land data into a generated JSON file (ignored by Git). `src/world` contains independent projection, deterministic noise and terrain fields. `src/render` contains Babylon.js terrain, water, vegetation and flight implementations; `src/main.ts` wires the UI and renderer. Pure world tests do not depend on a browser.
+
+See [world-building brief](docs/WORLD_BUILDING.md) and [agent guidance](AGENTS.md). Design decisions are provisional until approved by the owner.
+
+## Deploying
+
+The static `dist/` output can be served over HTTPS. This project includes a Pages workflow; select **GitHub Actions** as the Pages source before manually publishing. No backend is needed.
+
+Project code: all rights reserved unless the owner later chooses a license. Third-party dependencies and geographic data retain their own licenses.
