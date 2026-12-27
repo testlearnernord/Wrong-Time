@@ -6,6 +6,15 @@
 
 This milestone is intentionally a **world-building experiment**, not the game itself. There is no character, combat, crafting, settlement system or story yet.
 
+## Design documentation
+
+- [Game vision](docs/GAME_VISION.md) — the original premise, player fantasy, potential gameplay and long-term design direction; **a living brainstorming document, not a feature specification**.
+- [Design log](docs/DESIGN_LOG.md) — decisions and agreements, proposals, open questions, and how to continue work across development sessions.
+- [World-building brief](docs/WORLD_BUILDING.md) — implemented prototype, current milestone boundaries and validation gates.
+- [Repository instructions](AGENTS.md) — constraints and collaboration guidance for future development.
+
+The owner decides what to approve, revise or remove. Keep design exploration separate from the current implementation scope.
+
 ## Explore
 
 - **WASD** / arrow keys: fly horizontally.
@@ -50,7 +59,7 @@ For browser regression tests: `npx playwright install chromium`, then `npm run t
 
 `scripts/prepare-geography.mjs` extracts and clips the public-domain land data into a generated JSON file (ignored by Git). `src/world` contains independent projection, deterministic noise and terrain fields. `src/render` contains Babylon.js terrain, water, vegetation and flight implementations; `src/main.ts` wires the UI and renderer. Pure world tests do not depend on a browser.
 
-See [world-building brief](docs/WORLD_BUILDING.md) and [agent guidance](AGENTS.md). Design decisions are provisional until approved by the owner.
+Design decisions are provisional until approved by the owner.
 
 ## Deploying
 
