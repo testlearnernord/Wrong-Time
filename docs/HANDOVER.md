@@ -18,7 +18,7 @@ No NPCs, settlements, combat, inventory, crafting or story yet. No paid assets o
 
 ## Current development checkpoint
 
-Branch: `world-lab-0.2-ground-survey`. Starting main commit: `0156cfe85e3fec843ed310e03f812e6ee65f129c`.  
+PR: [#1 — World Lab 0.2](https://github.com/testlearnernord/Wrong-Time/pull/1), branch `world-lab-0.2-ground-survey`. Starting main commit: `0156cfe85e3fec843ed310e03f812e6ee65f129c`.  
 Version 0.2.0 changes:
 - `src/world/coast.ts`: one modern vector shoreline, exact coastal-band distance, higher-resolution raster, signed propagation; `terrain.ts`: continuous shared sampling, gentler regional relief, blended visual biomes.
 - `src/render/landscape.ts`: bounded near detail LOD with shared query, finer surface material.
@@ -44,7 +44,8 @@ For a pre-installed Chromium use `CHROMIUM_PATH=/path/to/chromium npm run test:b
 
 - Pure world tests: **7 passed**. Terrain diagnostic peak ~39.7 game m; selected inland sample western mean ~6.1 m and eastern mean ~17.2 m. No claim these are survey elevations.
 - TypeScript + Vite production build: **passed**; Vite reports a large JS chunk (~1.25 MB minified, ~311 kB gzipped).
-- Browser regression: pending final verification; record final outcome before merging.
+- **Browser regression passed** (Chromium SwiftShader via `CHROMIUM_PATH=/tmp/chromium npm run test:browser`, 1 test, ~1.8 minutes for the full run). Verified the 1.70 m mode, WASD movement, close terrain/ground-cover streaming and release at overview, ascent, return to Kiel and jump to Nordjütland, no JS console/page errors. Visually inspected aerial, ground and overview screenshots. A small compact-desktop HUD layout correction followed; it does not change control or world logic.
+- GitHub PR CI on implementation commit `c6b317edaeb7c573db8d630e20542d9aa04605c4`: success.
 - Owner hardware performance and playability: not yet evaluated for 0.2.0. Headless software rendering is not a valid hardware FPS benchmark.
 - Deployment: verify the current workflow and actual live version; do not infer success from this file.
 
