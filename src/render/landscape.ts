@@ -125,15 +125,17 @@ void main(){
             +sin(p.x*.74-p.y*.52-time*1.25+phase*1.3)*.22
             +sin(p.y*.092+p.x*.15+time*.38)*.22;
  float fine=sin(p.x*1.9+p.y*1.12-time*1.8);
- vec3 c=vColor.rgb*(1.0+waves*.10+fine*.025);
+ float distanceToEye=length(cameraPosition-vWorld);
+ float detail=1.-smoothstep(180.,1250.,distanceToEye);
+ vec3 c=vColor.rgb*(1.0+(waves*.10+fine*.025)*detail);
  vec3 viewDir=normalize(cameraPosition-vWorld);
  float fresnel=pow(1.0-clamp(viewDir.y,0.,1.),4.);
- vec3 normal=normalize(vec3(.12*cos(p.x*.31+p.y*.23+time*.93+phase)+.055*cos(p.x*.74-p.y*.52-time*1.25),1.,.09*cos(p.x*.31+p.y*.23+time*.93+phase)));
+ vec3 normal=normalize(vec3(detail*(.12*cos(p.x*.31+p.y*.23+time*.93+phase)+.055*cos(p.x*.74-p.y*.52-time*1.25)),1.,detail*.09*cos(p.x*.31+p.y*.23+time*.93+phase)));
  vec3 light=normalize(vec3(-.65,.48,-.35));
  float sparkle=pow(max(0.,dot(normal,normalize(light+viewDir))),72.);
  c=mix(c,vec3(.49,.65,.76),fresnel*.62);
  c+=vec3(.75,.63,.40)*sparkle*.65;
- c+=vec3(.11,.12,.10)*pow(max(0.,waves),12.)*.52;
+ c+=vec3(.11,.12,.10)*pow(max(0.,waves),12.)*.52*detail;
  float fog=1.-exp(-pow(length(cameraPosition-vWorld)*fogDensity,2.));
  gl_FragColor=vec4(mix(c,fogColor,clamp(fog,0.,.97)),1.);
 }`;

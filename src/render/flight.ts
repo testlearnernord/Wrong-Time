@@ -3,11 +3,13 @@ import { Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { WIDTH, DEPTH, LOCATIONS, project, type LocationId } from '../world/geography';
 import { clamp } from '../world/noise';
 import { Terrain } from '../world/terrain';
+import { coastalSurveyView } from '../world/survey';
 
 export class Flight {
   private keys=new Set<string>();
   private yaw=0;private pitch=0;private drag=false;
   private velocity=Vector3.Zero();
+  private kielView:ReturnType<typeof coastalSurveyView>|null=null;
   speed=90;
   movingSpeed=0;
   groundSurvey=false;
@@ -40,9 +42,11 @@ export class Flight {
   goTo(id:LocationId){
     this.groundSurvey=false;
     const p=LOCATIONS.find(p=>p.id===id)!;
-    const at=project(p.lon,p.lat);
+    const anchor=project(p.lon,p.lat);
+    const view=id==='kiel'?(this.kielView??=coastalSurveyView(this.terrain,anchor,p.bearing)):null;
+    const at=view??anchor;
     this.camera.position.set(at.x,Math.max(0,this.terrain.heightAt(at.x,at.z))+p.height,at.z);
-    this.yaw=p.bearing*Math.PI/180;this.pitch=.39;
+    this.yaw=(view?.bearing??p.bearing)*Math.PI/180;this.pitch=view?.coastal?.16:.39;
     this.velocity.setAll(0);this.keys.clear();this.applyRotation();
   }
   overview(){

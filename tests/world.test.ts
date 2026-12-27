@@ -4,6 +4,7 @@ import { WIDTH, DEPTH, BOUNDS, LAND_RINGS, project,unproject,LOCATIONS } from '.
 import { Terrain, NX,NZ } from '../src/world/terrain';
 import { hash,fbm } from '../src/world/noise';
 import { rootTiles,splitTile,tileSegments,shouldSplit,MAX_DEPTH,MAX_RESIDENT_NODES } from '../src/world/terrain-lod';
+import { coastalSurveyView } from '../src/world/survey';
 
 const t=new Terrain();
 test('projection is round-trip accurate; world dimensions are geographically proportional',()=>{
@@ -98,4 +99,15 @@ test('ground travel is not a two-minute crossing of regional distances',()=>{
   assert.ok(distance(kiel,eckernfoerde)/1.4>1200);
   assert.ok(distance(kiel,luebeck)/1.4>3600);
   assert.ok(distance(kiel,eckernfoerde)/4.5>360);
+});
+
+test('Kiel survey finds repeatable dry land facing the water near the original anchor',()=>{
+  const anchor=project(10.125,54.393);
+  const a=coastalSurveyView(t,anchor,110),b=coastalSurveyView(t,anchor,110);
+  assert.deepEqual(a,b);
+  assert.ok(a.coastal);
+  assert.ok(Math.hypot(a.x-anchor.x,a.z-anchor.z)<=720);
+  assert.ok(t.heightAt(a.x,a.z)>0);
+  const angle=a.bearing*Math.PI/180;
+  assert.ok(t.coastAt(a.x+Math.sin(angle)*100,a.z+Math.cos(angle)*100)<0);
 });

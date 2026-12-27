@@ -32,10 +32,11 @@ void main(){
  float sunDot=max(0.,dot(sun,d));
  col+=vec3(.23,.16,.08)*pow(sunDot,10.);
  col+=vec3(.95,.75,.45)*smoothstep(.9985,.9998,sunDot);
- vec2 p=d.xz/max(.09,d.y)*2.1+vec2(time*.004,time*.002);
+ // Smooth hemispheric projection; no singularity or vertical streaks at the horizon.
+ vec2 p=d.xz/(.34+.66*y)*4.2+vec2(time*.004,time*.002);
  float density=fbm(p);
  float shade=fbm(p+vec2(.07,.12));
- float clouds=smoothstep(.43,.64,density)*smoothstep(.015,.15,d.y);
+ float clouds=smoothstep(.43,.64,density)*smoothstep(.06,.27,d.y);
  vec3 cloud=mix(vec3(.42,.49,.59),vec3(.96,.95,.89),smoothstep(.40,.65,shade));
  cloud+=vec3(.12,.07,.02)*pow(sunDot,4.);
  col=mix(col,cloud,clouds*.94);

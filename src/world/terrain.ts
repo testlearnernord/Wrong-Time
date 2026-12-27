@@ -56,7 +56,7 @@ export class Terrain {
   }
   ground(x:number,z:number):Ground{
     const height=this.heightAt(x,z),coast=this.coastAt(x,z);
-    const moisture=this.sample(this.moisture,x,z),forest=this.sample(this.forest,x,z)*smooth(8,48,coast);
+    const moisture=this.sample(this.moisture,x,z),forest=this.sample(this.forest,x,z)*smooth(15,70,coast);
     const biome:Biome=height<0?'water':coast<15?'shore':height<4&&moisture>.51?'marsh':forest>.48?'woodland':moisture<.38?'heath':'meadow';
     return {height,coast,moisture,forest,biome};
   }

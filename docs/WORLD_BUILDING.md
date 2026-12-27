@@ -40,3 +40,5 @@ Do not infer that the full game concept has been approved. Decisions need iterat
 - Larger clustered forest patches, bounded sparse distant canopy LOD (no trunks), denser local ground cover, procedural sky with cloud noise, sun and water glints. No external assets or paid infrastructure. Distant landscape silhouettes and fog remain approximations; no shadow mapping or physical water simulation.
 - Ground survey 1.70 m, 1.4 m/s and 4.5 m/s boost, still diagnostic and able to cross water. Actual third-person character, collision, and gameplay remain deferred.
 - Verify CI and screenshots from browser workflow; measure owner FPS, shoreline fidelity, pop-in, visual ground-sampler error, and travel scale before selecting final settings. The increased raster resolution and near-mesh churn need profiling.
+
+Visual regression follow-up: select a deterministic coastal survey viewpoint within 720 game metres of the Kiel anchor, facing open water; fade high-frequency waves with distance; avoid a singular cloud projection; shared procedural bark/leaf textures and near trunk branches. This is not a fixed player spawn, accurate ancient site, or final art style.

@@ -3,6 +3,8 @@ import { Mesh } from '@babylonjs/core/Meshes/mesh';
 import { CreateCylinder } from '@babylonjs/core/Meshes/Builders/cylinderBuilder';
 import { CreateIcoSphere } from '@babylonjs/core/Meshes/Builders/icoSphereBuilder';
 import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
+import { DynamicTexture } from '@babylonjs/core/Materials/Textures/dynamicTexture';
+import '@babylonjs/core/Engines/Extensions/engine.dynamicTexture';
 import { Color3 } from '@babylonjs/core/Maths/math.color';
 import { Vector3, Quaternion, Matrix } from '@babylonjs/core/Maths/math.vector';
 import '@babylonjs/core/Meshes/thinInstanceMesh';
@@ -24,7 +26,26 @@ export class Vegetation {
       m.specularColor=Color3.Black();return m;
     };
     const bark=mat('bark','#65513D'),oak=mat('oak canopy','#425D34'),birch=mat('birch canopy','#687E43'),pine=mat('pine canopy','#375842');
-    const trunk=CreateCylinder('trunk source',{height:4.7,diameterTop:.17,diameterBottom:.48,tessellation:7},scene);trunk.material=bark;
+    // Small original textures, shared by every tree; no network assets.
+    function grain(name:string,barkTexture:boolean){
+      const tex=new DynamicTexture(name,{width:64,height:128},scene,true),ctx=tex.getContext();
+      for(let y=0;y<128;y++)for(let x=0;x<64;x++){
+        const a=hash(Math.floor(x/3),Math.floor(y/(barkTexture?24:5)),SEED+72),b=hash(x,y,SEED+73);
+        const v=Math.floor(154+a*70+b*31);
+        ctx.fillStyle='rgb('+v+','+v+','+v+')';ctx.fillRect(x,y,1,1);
+      }
+      tex.update();return tex;
+    }
+    bark.diffuseTexture=grain('procedural bark',true);
+    const leaves=grain('procedural leaf mottling',false);
+    oak.diffuseTexture=leaves;birch.diffuseTexture=leaves;pine.diffuseTexture=leaves;
+    const trunk=CreateCylinder('trunk source',{height:5.4,diameterTop:.16,diameterBottom:.43,tessellation:7},scene);trunk.material=bark;
+    const fork=trunk.clone('near trunk base',null,true)!;
+    const branches=[-.65,.65].map((angle,i)=>{
+      const branch=CreateCylinder('branch '+i,{height:2.6,diameterTop:.045,diameterBottom:.17,tessellation:5},scene);
+      branch.rotation.z=angle;branch.position.set(-Math.sin(angle)*.7,1.8,i*.12);branch.material=bark;return branch;
+    });
+    const nearTrunk=Mesh.MergeMeshes([fork,...branches],true,false)!;nearTrunk.material=bark;
     function crown(name:string,material:StandardMaterial,radius:number,offsets:number[][],subdivisions:number){
       const lobes=offsets.map(([x,y,z,s])=>{
         const m=CreateIcoSphere(name+' lobe',{radius,subdivisions,flat:false},scene);
@@ -40,7 +61,7 @@ export class Vegetation {
     const farOak=crown('far oak',oak,2.1,[[-1.2,-.25,0,.98],[1.1,-.15,.35,1],[0,1.35,-.35,1.04]],1);
     const farBirch=crown('far birch',birch,1.85,[[-.55,-.4,.15,1],[.6,.65,-.25,.84],[-.2,1.6,0,.68]],1);
     const farPine=CreateCylinder('far pine',{height:6.8,diameterTop:.06,diameterBottom:3.9,tessellation:7},scene);farPine.material=pine;
-    this.templates=[[trunk,farOak,farBirch,farPine],[trunk,round,light,cone]];
+    this.templates=[[trunk,farOak,farBirch,farPine],[nearTrunk,round,light,cone]];
     for(const t of new Set(this.templates.flat())){t.setEnabled(false);t.isPickable=false;}
   }
   update(x:number,z:number,altitude:number){
@@ -99,7 +120,7 @@ export class Vegetation {
       const buffer=new Float32Array(chosen.length*16);
       for(let i=0;i<chosen.length;i++){
         const t=chosen[i],sy=kind===2?1.27:kind===3?1.10:1;
-        const pos=new Vector3(t.x,t.y-.22+(kind===0?2.35:kind===3?4.7:4.45)*t.s,t.z);
+        const pos=new Vector3(t.x,t.y-.22+(kind===0?2.7:kind===3?5.0:5.5)*t.s,t.z);
         Matrix.Compose(new Vector3(t.s,t.s*sy,t.s),Quaternion.RotationAxis(Vector3.Up(),t.angle),pos).copyToArray(buffer,i*16);
       }
       mesh.thinInstanceSetBuffer('matrix',buffer,16,true);
