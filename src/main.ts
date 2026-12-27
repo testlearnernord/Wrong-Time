@@ -46,7 +46,7 @@ async function boot(){
   skyLight.intensity=.93;skyLight.diffuse=new Color3(.95,.97,1);skyLight.groundColor=new Color3(.35,.38,.30);
   const sun=new DirectionalLight('Low afternoon sun',new Vector3(.65,-.48,.35),scene);
   sun.intensity=1.28;sun.diffuse=new Color3(1,.87,.68);
-  makeTerrain(scene,terrain);
+  const landscape=makeTerrain(scene,terrain);
   const sea=makeSea(scene,terrain);
   const vegetation=new Vegetation(scene,terrain),flight=new Flight(camera,canvas,terrain);
   const mapBg=drawMapBackground(terrain);
@@ -105,12 +105,14 @@ async function boot(){
     canvas.dataset.cameraX=p.x.toFixed(2);canvas.dataset.cameraY=p.y.toFixed(2);canvas.dataset.cameraZ=p.z.toFixed(2);
   };
   engine.runRenderLoop(()=>{
-    const dt=Math.min(.05,engine.getDeltaTime()/1000||.016);
+    const dt=Math.min(.20,engine.getDeltaTime()/1000||.016);
     time+=dt;flight.update(dt);
     const p=camera.position;
+    // Raise the near clipping plane at survey altitude for depth precision.
+    camera.minZ=Math.max(.55,p.y/150);
     scene.fogDensity=.00085/(1+Math.max(0,p.y-100)/180);
     sea.setFloat('time',time);sea.setVector3('cameraPosition',p);sea.setColor3('fogColor',haze);sea.setFloat('fogDensity',scene.fogDensity);
-    if(frameCount++%2===0)vegetation.update(p.x,p.z,p.y);
+    frameCount++;landscape.update(p);vegetation.update(p.x,p.z,p.y);
     scene.render();
     if(time-titleTime>.12){titleTime=time;updateHud();}
     if(frameCount===1){

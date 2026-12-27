@@ -19,7 +19,7 @@ export function unproject(x: number,z: number) {
 }
 export const LAND_RINGS = geo.polygons.map(poly=>poly.map(ring=>ring.map(p=>project(p[0],p[1]))));
 export const LOCATIONS = [
-  {id:'kiel', name:'Kieler Förde', lon:10.20,lat:54.37, bearing:220, height:85},
+  {id:'kiel', name:'Kieler Förde', lon:10.125,lat:54.393, bearing:110, height:37},
   {id:'schlei', name:'Schlei', lon:9.85,lat:54.62, bearing:250, height:100},
   {id:'flensburg', name:'Flensburger Förde', lon:9.55,lat:54.86,bearing:245,height:100},
   {id:'eider', name:'Eider & Marsch', lon:8.94,lat:54.28,bearing:85,height:100},
