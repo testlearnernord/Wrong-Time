@@ -9,6 +9,7 @@ import { Terrain } from './world/terrain';
 import { WIDTH,DEPTH,LOCATIONS,project,unproject,regionName, type LocationId } from './world/geography';
 import { makeTerrain,makeSea } from './render/landscape';
 import { Vegetation } from './render/vegetation';
+import { GroundCover } from './render/groundcover';
 import { Flight } from './render/flight';
 import './style.css';
 
@@ -45,10 +46,10 @@ async function boot(){
   const skyLight=new HemisphericLight('Baltic sky',new Vector3(0,1,0),scene);
   skyLight.intensity=.93;skyLight.diffuse=new Color3(.95,.97,1);skyLight.groundColor=new Color3(.35,.38,.30);
   const sun=new DirectionalLight('Low afternoon sun',new Vector3(.65,-.48,.35),scene);
-  sun.intensity=1.28;sun.diffuse=new Color3(1,.87,.68);
+  sun.intensity=1.05;sun.diffuse=new Color3(1,.87,.68);
   const landscape=makeTerrain(scene,terrain);
   const sea=makeSea(scene,terrain);
-  const vegetation=new Vegetation(scene,terrain),flight=new Flight(camera,canvas,terrain);
+  const vegetation=new Vegetation(scene,terrain),cover=new GroundCover(scene,terrain),flight=new Flight(camera,canvas,terrain);
   const mapBg=drawMapBackground(terrain);
   let titleTime=0,time=0,frameCount=0;
   let noticeTimer:number|undefined;
@@ -60,6 +61,8 @@ async function boot(){
   function overview(){flight.overview();announce('Kimbrische Halbinsel · Nordausrichtung');}
   for(const p of LOCATIONS){const opt=document.createElement('option');opt.value=p.id;opt.textContent=p.name;sel.append(opt);}
   sel.value='kiel';sel.addEventListener('change',()=>jump(sel.value as LocationId));
+  function toggleSurvey(){flight.toggleSurvey();announce(flight.groundSurvey?'Bodenansicht · 1,70 m · Kameratest':'Freie Flugkamera');}
+  byId('survey').addEventListener('click',toggleSurvey);
   byId('overview').addEventListener('click',overview);byId('home').addEventListener('click',()=>jump('kiel'));
   map.addEventListener('click',e=>{
     const rect=map.getBoundingClientRect();
@@ -73,6 +76,7 @@ async function boot(){
   });
   document.addEventListener('keydown',e=>{
     if(e.repeat||e.target instanceof HTMLSelectElement||e.target instanceof HTMLInputElement)return;
+    if(e.code==='KeyG')toggleSurvey();
     if(e.code==='KeyM')overview();
     if(e.code==='KeyR')jump('kiel');
     if(e.code==='KeyH')byId('hud').hidden=!byId('hud').hidden;
@@ -90,7 +94,12 @@ async function boot(){
     byId('altitude').textContent=Math.round(p.y)+' m';
     byId('speed').textContent=Math.round(flight.movingSpeed)+' m/s';
     byId('fps').textContent=Math.round(engine.getFps()).toString();
-    byId('world-status').textContent='GELÄNDE 1:55 · '+(gr.height<0?'WASSER':{shore:'KÜSTE',marsh:'MARSCH',meadow:'WIESE',woodland:'WALD',heath:'HEIDE',water:'WASSER'}[gr.biome]);
+    const survey=byId('survey'),pressed=String(flight.groundSurvey);
+    if(survey.getAttribute('aria-pressed')!==pressed){
+      survey.textContent=flight.groundSurvey?'Flugkamera (G)':'Bodenansicht (G)';
+      survey.setAttribute('aria-pressed',pressed);
+    }
+    byId('world-status').textContent=(flight.groundSurvey?'BODENANSICHT · ':'GELÄNDE 1:55 · ')+(gr.height<0?'WASSER':{shore:'KÜSTE',marsh:'MARSCH',meadow:'WIESE',woodland:'WALD',heath:'HEIDE',water:'WASSER'}[gr.biome]);
     ctx.drawImage(mapBg,0,0);
     for(const l of LOCATIONS){
       const xy=project(l.lon,l.lat),px=(xy.x/WIDTH+.5)*map.width,py=(.5-xy.z/DEPTH)*map.height;
@@ -102,6 +111,10 @@ async function boot(){
     ctx.beginPath();ctx.moveTo(0,-11);ctx.lineTo(5,6);ctx.lineTo(0,3);ctx.lineTo(-5,6);ctx.closePath();
     ctx.fillStyle='#fff1ba';ctx.strokeStyle='#16231b';ctx.lineWidth=2;ctx.stroke();ctx.fill();ctx.restore();
     // Diagnostics are UI-visible and usable by browser smoke tests.
+    canvas.dataset.survey=String(flight.groundSurvey);
+    canvas.dataset.clearance=(p.y-Math.max(0,gr.height)).toFixed(2);
+    canvas.dataset.closeChunks=String(landscape.closeChunks);
+    canvas.dataset.groundCover=String(cover.count);
     canvas.dataset.treeCount=String(vegetation.treeCount);
     canvas.dataset.cameraX=p.x.toFixed(2);canvas.dataset.cameraY=p.y.toFixed(2);canvas.dataset.cameraZ=p.z.toFixed(2);
   };
@@ -113,7 +126,7 @@ async function boot(){
     camera.minZ=Math.max(.55,p.y/150);
     scene.fogDensity=.00085/(1+Math.max(0,p.y-100)/180);
     sea.setFloat('time',time);sea.setVector3('cameraPosition',p);sea.setColor3('fogColor',haze);sea.setFloat('fogDensity',scene.fogDensity);
-    frameCount++;landscape.update(p);vegetation.update(p.x,p.z,p.y);
+    frameCount++;landscape.update(p);vegetation.update(p.x,p.z,p.y);cover.update(p.x,p.z,p.y-Math.max(0,terrain.heightAt(p.x,p.z)));
     scene.render();
     if(time-titleTime>.12){titleTime=time;updateHud();}
     if(frameCount===1){

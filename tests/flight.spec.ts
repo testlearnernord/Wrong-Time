@@ -14,6 +14,20 @@ test('world renders and free camera supports travel, movement and overview',asyn
   await expect.poll(async()=>Number(await canvas.getAttribute('data-tree-count')),{timeout:30000}).toBeGreaterThan(100);
   await page.waitForTimeout(3000);
   await page.screenshot({path:'test-results/initial.png'});
+  await page.getByRole('button',{name:'Bodenansicht (G)'}).click();
+  await expect(canvas).toHaveAttribute('data-survey','true',{timeout:20000});
+  await expect(canvas).toHaveAttribute('data-clearance','1.70',{timeout:20000});
+  await expect.poll(async()=>Number(await canvas.getAttribute('data-ground-cover')),{timeout:30000}).toBeGreaterThan(100);
+  await expect.poll(async()=>Number(await canvas.getAttribute('data-close-chunks')),{timeout:30000}).toBeGreaterThan(0);
+  await page.screenshot({path:'test-results/ground.png'});
+  const surveyStart=await pos();
+  await page.keyboard.down('KeyW');
+  try {
+    await expect.poll(async()=>{const p=await pos();return Math.hypot(p[0]-surveyStart[0],p[2]-surveyStart[2]);},{timeout:20000}).toBeGreaterThan(.5);
+  } finally {await page.keyboard.up('KeyW');}
+  await expect(canvas).toHaveAttribute('data-clearance','1.70',{timeout:20000});
+  await page.keyboard.press('KeyG');
+  await expect(canvas).toHaveAttribute('data-survey','false',{timeout:20000});
   const start=await pos();
   await page.keyboard.down('KeyW');
   try {
@@ -26,6 +40,8 @@ test('world renders and free camera supports travel, movement and overview',asyn
   } finally { await page.keyboard.up('KeyE'); }
   await page.getByRole('button',{name:'Gesamtansicht'}).click();
   await expect.poll(async()=>(await pos())[1],{timeout:20000}).toBeGreaterThan(9000);
+  await expect(canvas).toHaveAttribute('data-ground-cover','0',{timeout:20000});
+  await expect(canvas).toHaveAttribute('data-close-chunks','0',{timeout:20000});
   await page.screenshot({path:'test-results/overview.png'});
   await page.getByRole('button',{name:'Kiel',exact:true}).click();
   await expect.poll(async()=>(await pos())[1],{timeout:20000}).toBeLessThan(200);

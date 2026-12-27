@@ -27,3 +27,6 @@ button:hover,select:hover{background:#a6b69b25;border-color:#a6b69b90}button:foc
 .notice{position:absolute;left:50%;top:18%;transform:translateX(-50%);background:#15251de8;border:1px solid #d6c28a55;border-radius:8px;padding:13px 20px;color:#ebdfb9}
 @media(max-width:850px){.map-panel{top:15px;right:15px;width:165px}.title-panel{top:15px;left:15px;min-width:0;padding:16px}.title-panel h1{font-size:29px}.subtitle{font-size:11px}.flight-panel{bottom:15px;left:15px;max-width:calc(100% - 30px);padding:11px}.flight-metrics{gap:15px}.world-status{display:none}.compass{top:12px}.map-note{font-size:8px}}
 @media(max-height:650px){.map-panel{width:160px}.map-viewport{display:none}.map-note{display:none}.title-panel{padding:10px 16px}.flight-panel{padding:10px}.flight-metrics{gap:18px}}
+/* Keep flight controls out of the survey/map control column on compact desktops. */
+#survey{width:100%;margin-top:7px}
+@media(min-width:851px) and (max-width:1150px){.flight-panel{max-width:calc(100% - 290px)}}

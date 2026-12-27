@@ -2,7 +2,7 @@
 
 **Concept snapshot:** 2026-12-27  
 **Status:** living design document / exploratory, not an approved feature specification  
-**Current milestone:** World Lab 0.1.0 — geographic world-building and free-flight prototype  
+**Current milestone:** World Lab 0.2.0 — geographic world-building, free flight and human-scale ground survey  
 **Owner:** the project owner decides what becomes game design, what changes, and what is dropped.
 
 This document preserves the original concept and subsequent design discussion so a new development session can pick up the project without relying on chat history. It records both the owner's ideas and the assistant's suggestions. Nothing here authorizes implementing every listed mechanic. Some ideas may be incompatible, unfun, or unaffordable; they should be tested, revised or discarded.

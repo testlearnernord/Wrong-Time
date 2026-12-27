@@ -11,7 +11,7 @@
   <div id="loading" role="status"><div><p class="eyebrow">WRONG TIME</p><h1>Die Welt entsteht.</h1><p id="load-status">Küstenlinien und Höhenprofil werden vorbereitet …</p><div class="loader"><i></i></div></div></div>
   <main id="hud" hidden>
     <header class="title-panel">
-      <div class="eyebrow"><span class="live-dot"></span> WORLD LAB · 0.1.0</div>
+      <div class="eyebrow"><span class="live-dot"></span> WORLD LAB · 0.2.0</div>
       <h1>Wrong Time</h1>
       <div class="subtitle">Kimbrische Halbinsel <span>·</span> ca. 3000 v. Chr.</div>
       <div class="region" id="region">Kieler Förde</div>
@@ -25,6 +25,7 @@
         <span class="map-water west">NORDSEE</span><span class="map-water east">OSTSEE</span>
       </div>
       <div class="map-actions"><button id="overview">Gesamtansicht</button><button id="home">Kiel</button></div>
+      <button id="survey" aria-pressed="false">Bodenansicht (G)</button>
       <label class="sr-only" for="location">Region auswählen</label><select id="location" aria-label="Region auswählen"></select>
       <div class="map-note">Moderne Küstenbasis · stilisiertes Relief</div>
     </aside>
@@ -40,6 +41,7 @@
         <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Fliegen</span>
         <span><kbd>Shift</kbd> Schub</span>
         <span><kbd>Q</kbd><kbd>E</kbd> Höhe</span>
+        <span><kbd>G</kbd> Bodenansicht</span>
         <span><kbd>M</kbd> Karte</span>
         <span><kbd>R</kbd> Kiel</span>
         <span>Maus · Blick / Rad · Tempo</span>

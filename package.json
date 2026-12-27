@@ -1,6 +1,6 @@
 {
   "name": "wrong-time",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Wrong Time — deterministic historical world prototype",
   "scripts": {
     "geo": "node scripts/prepare-geography.mjs",
