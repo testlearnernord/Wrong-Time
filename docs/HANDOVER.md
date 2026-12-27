@@ -14,7 +14,7 @@ Branch `world-lab-0.3-scale-streaming`, based on verified main `877654c5e061247d
 
 ## Verification
 
-At authoring this checkpoint, local clone/npm/browser are not available (container DNS cannot reach GitHub). Code is committed for CI verification; do NOT claim tests passed, PR merged, or Pages deployed until verified. Check the PR head workflow, then view screenshot artifacts. Run `npm ci && npm test && npm run build`, install Chromium via `npx playwright install --with-deps chromium`, run `npm run test:browser`. Existing live version may remain 0.2.0. Use the same PR for corrections.
+PR #3: https://github.com/testlearnernord/Wrong-Time/pull/3. Local clone unavailable (container DNS cannot reach GitHub). First CI run 52146061530: 9/9 world tests and production build passed; Playwright installation failed on ubuntu-latest (26.04). Runner pinned to Ubuntu 24.04; second run 52146170941 passed installation, world tests and build, browser regression not yet confirmed at this checkpoint. CI also reported one critical npm audit finding in the existing locked dependency set and a large JS bundle warning; investigate separately, no automatic forced dependency upgrade. The Pages workflow now dispatches automatically after successful main-push CI, pins the verified SHA and rejects stale deployments. Do NOT infer that PR is merged, browser passed or Pages deployed until verified. Check the PR head workflow, then view screenshot artifacts. Run `npm ci && npm test && npm run build`, install Chromium via `npx playwright install --with-deps chromium`, run `npm run test:browser`. Existing live version may remain 0.2.0. Use the same PR for corrections.
 
 ## Known limitations and next work
 

@@ -65,6 +65,6 @@ Design decisions are provisional until approved by the owner.
 
 ## Deploying
 
-The static `dist/` output can be served over HTTPS. This project includes a Pages workflow; **GitHub Actions** is configured as the Pages source. Trigger the Deploy World Lab workflow to publish a new prototype. No backend is needed. Deployment is separate from merging; confirm the latest workflow and the in-game version before describing a change as live.
+The static `dist/` output can be served over HTTPS. This project includes a Pages workflow; **GitHub Actions** is configured as the Pages source. Successful CI for a push to main automatically triggers Deploy World Lab for the verified commit; manual dispatch on main remains available. No backend is needed. Deployment is separate from merging; confirm the latest workflow and the in-game version before describing a change as live.
 
 Project code: all rights reserved unless the owner later chooses a license. Third-party dependencies and geographic data retain their own licenses.
