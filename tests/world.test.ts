@@ -116,7 +116,9 @@ test('Kiel survey finds repeatable dry land facing the water near the original a
   assert.ok(Math.hypot(a.x-anchor.x,a.z-anchor.z)<=720);
   assert.ok(t.heightAt(a.x,a.z)>0);
   const angle=a.bearing*Math.PI/180;
-  assert.ok(t.coastAt(a.x+Math.sin(angle)*100,a.z+Math.cos(angle)*100)<0);
+  const ahead=(d:number)=>t.coastAt(a.x+Math.sin(angle)*d,a.z+Math.cos(angle)*d);
+  assert.ok(ahead(100)<0&&ahead(160)<0&&ahead(220)<0);
+  assert.ok(Array.from({length:19},(_,i)=>260+i*40).some(d=>ahead(d)>15),'a bank should be visible across the fjord');
 });
 
 
@@ -179,4 +181,22 @@ test('terrain slope and memory diagnostics are finite and bounded',()=>{
     const p=project(lon,lat),s=t.slopeAt(p.x,p.z);assert.ok(Number.isFinite(s)&&s>=0&&s<90);
   }
   assert.ok(t.dataBytes>regional.bytes&&t.dataBytes<60*1024*1024);
+});
+
+
+test('near-field triangle mesh follows reference-region height sampler at human scale',()=>{
+  const dx=WIDTH/(8*64*32),dz=DEPTH/(16*64*32),g=regional.heightGrid;
+  const samples:number[]=[];
+  for(let i=0;i<6000;i++){
+    const x=g.x0+hash(i,10)*(g.x1-g.x0),z=g.z1+hash(i,13)*(g.z0-g.z1);
+    if(t.ground(x,z).waterKind)continue;
+    const x0=Math.floor((x+WIDTH/2)/dx)*dx-WIDTH/2,z0=Math.floor((z+DEPTH/2)/dz)*dz-DEPTH/2;
+    const u=(x-x0)/dx,v=(z-z0)/dz,a=t.heightAt(x0,z0),b=t.heightAt(x0+dx,z0),c=t.heightAt(x0,z0+dz),d=t.heightAt(x0+dx,z0+dz);
+    const meshHeight=u+v<=1?a+(b-a)*u+(c-a)*v:d+(c-d)*(1-u)+(b-d)*(1-v);
+    samples.push(Math.abs(meshHeight-t.heightAt(x,z)));
+  }
+  samples.sort((a,b)=>a-b);
+  assert.ok(samples.length>3000);
+  assert.ok(samples[Math.floor(samples.length*.95)]<.035,'P95 near mesh deviation must stay below 3.5 cm');
+  assert.ok(samples.at(-1)!<.30,'sampled near mesh deviation exceeds 30 cm');
 });

@@ -12,7 +12,9 @@ Date: 2026-12-28. GitHub is the truth. Read AGENTS.md, GAME_VISION.md, DESIGN_LO
 
 ## Verification and release gate
 
-Local source downloads succeeded; 3,194,856-byte generated asset SHA-256 `288c091ed7d5009a059db9ceabb4532a2393e430d618b35e73d184a4aed5340d`. Local `npm test`: 14/14 passed; `npm run build`: succeeded; `npm audit --audit-level=critical`: zero vulnerabilities. Local Chromium launcher was missing its binary, and Playwright's browser CDN returned 403 from the workspace. CI browser regression and screenshots are therefore essential. Check PR head CI and screenshot artifacts, then merge only a verified head. GitHub Pages automatic build follows successful main-push CI. Never claim a successful deployment or visual review until checked; final evidence stays in PR discussion/run history.
+First PR #4 CI 52282188473 passed all 14 world tests, build, and browser regression; screenshot artifact 18043742822 visually reviewed. Kiel initial view looked towards open water rather than across the fjord. Same-PR correction scores a wide corridor with a visible distant bank and constrains bearing; added a deterministic mesh/sampler error regression. Recheck the new PR head, including screenshots before merge.
+
+Local source downloads succeeded; 3,194,856-byte generated asset SHA-256 `288c091ed7d5009a059db9ceabb4532a2393e430d618b35e73d184a4aed5340d`. Local `npm test`: 14/14 passed on first commit; new regression increases the suite to 15; `npm run build`: succeeded; `npm audit --audit-level=critical`: zero vulnerabilities. Local Chromium launcher was missing its binary, and Playwright's browser CDN returned 403 from the workspace. CI browser regression and screenshots are therefore essential. Check PR head CI and screenshot artifacts, then merge only a verified head. GitHub Pages automatic build follows successful main-push CI. Never claim a successful deployment or visual review until checked; final evidence stays in PR discussion/run history.
 
 Reproduce (Python 3.12, Node 22 or 24, curl; use a venv for Python):
 
