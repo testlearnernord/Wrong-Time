@@ -1,6 +1,10 @@
 // Natural Earth 1:10m land polygons via world-atlas (public domain).
 // Keep just the region we render; no network calls at runtime.
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+if (!existsSync(new URL('../src/generated/kiel-elevation.bin', import.meta.url)) || !existsSync(new URL('../src/generated/kiel-elevation.json', import.meta.url))) {
+  console.error('Kiel reference data missing: install scripts/requirements-geography.txt and run npm run geo:dem first.');
+  process.exit(1);
+}
 import { feature } from 'topojson-client';
 const source = JSON.parse(readFileSync(new URL('../node_modules/world-atlas/land-10m.json', import.meta.url), 'utf8'));
 const bounds = { west: 7.6, east: 11.46, south: 53.55, north: 57.96 };

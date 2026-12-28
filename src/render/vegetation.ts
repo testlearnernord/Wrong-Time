@@ -99,7 +99,7 @@ export class Vegetation {
       const x=(gx+hash(gx,gz,SEED+1))*spacing,z=(gz+hash(gx,gz,SEED+2))*spacing;
       if(Math.abs(x)>WIDTH/2-2||Math.abs(z)>DEPTH/2-2)continue;
       const g=this.terrain.ground(x,z);
-      if(g.height<1.6||g.coast<10||g.biome==='marsh')continue;
+      if(g.height<1.6||g.shoreDistance<10||g.biome==='marsh'||g.biome==='water')continue;
       const chance=smooth(.25,.78,g.forest)*.84;
       if(distant&&hash(gx,gz,SEED+16)>.28)continue;
       if(hash(gx,gz,SEED+3)>chance)continue;

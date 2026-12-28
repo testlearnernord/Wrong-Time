@@ -1,4 +1,4 @@
-# World building — milestone 0.3
+# World building — milestone 0.4
 
 ## Intent
 Prove that a geographically recognizable, continuous Cimbrian peninsula can be explored at both elevated and human-scale camera heights. The world is the experiment, not yet the game. Eventually the same world is navigated by one individually controlled human-scale 3D protagonist in third person, not a separate strategy map.
@@ -42,3 +42,13 @@ Do not infer that the full game concept has been approved. Decisions need iterat
 - Verify CI and screenshots from browser workflow; measure owner FPS, shoreline fidelity, pop-in, visual ground-sampler error, and travel scale before selecting final settings. The increased raster resolution and near-mesh churn need profiling.
 
 Visual regression follow-up: select a deterministic coastal survey viewpoint within 720 game metres of the Kiel anchor, facing open water; fade high-frequency waves with distance; avoid a singular cloud projection; shared procedural bark/leaf textures and near trunk branches. This is not a fixed player spawn, accurate ancient site, or final art style.
+
+
+## 0.4 Geography & Terrain — reference patch (2026-12-28)
+
+- Owner approved a cohesive 0.4 terrain milestone on top of merged and deployed 0.3 (PR #3, main `bd9b0ad74dc40bbf159f9d33c19ae44bd5cae286`; CI 52147250017 and Pages 52147518741 successful). Keep the 1:10 scale experiment and one map.
+- See [GEODATA.md](GEODATA.md) for precise modern data provenance, licence, bounds, preprocessing, historical research and remaining risks. Source DSM sampling is ~7.8 × 9.3 game m, smoothly scaled by .40 vertically and connected via a 250 m blend collar to synthetic outer regions. Finest render spacing remains ~1.5 m, which is not the accuracy of the survey data. Vegetation remains procedural and low-poly.
+- Sea mask from connected zero-height surface and five named elevated lakes with independent flat surface levels; terrain, shore distance, water class and camera use the same regional dataset. Lake-bed geometry is invented. Wittensee, Westensee, Selenter See, Großer Plöner See and Kellersee now have jump presets; Eckernförder Bucht also added. A finer coastal ramp, natural measured slopes and local wet-shore proxy improve terrain heterogeneity. Rivers, other lakes and archaeological water levels remain deferred.
+- Data layer is a same-origin static binary (3.2 MB uncompressed), not a runtime API; generation downloads two checksum-pinned TIFFs on first prep and caches them. Build requires `npm run geo:dem` before `npm test` and `npm run build`. Each CI/Pages job prepares verified data. Source licences and attribution included in docs and in-game link.
+- P toggles diagnostic panel: rolling 120-frame P95 elapsed frame time, resident terrain nodes, active leaf count, actual CPU terrain field bytes (not total RAM/VRAM), procedural vegetation counts, terrain slope and initial build time. No performance guarantee; test on owner desktop. Vite upgraded 7.2.2 → 7.3.8 within major after audit reported critical dev-server advisory; dev and preview default bind to localhost. Local `npm audit` now reports 0 vulnerabilities at time of verification.
+- No new character entity, collision, economy, NPC, settlement or crafting. `surfaceAt` keeps the diagnostic eye height over land and water; `heightAt` returns ground/bed and `slopeAt` is available for future physics. Actual water movement, walking and collision still need their own tests and design.

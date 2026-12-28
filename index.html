@@ -11,7 +11,7 @@
   <div id="loading" role="status"><div><p class="eyebrow">WRONG TIME</p><h1>Die Welt entsteht.</h1><p id="load-status">Küstenlinien und Höhenprofil werden vorbereitet …</p><div class="loader"><i></i></div></div></div>
   <main id="hud" hidden>
     <header class="title-panel">
-      <div class="eyebrow"><span class="live-dot"></span> WORLD LAB · 0.3.0</div>
+      <div class="eyebrow"><span class="live-dot"></span> WORLD LAB · 0.4.0</div>
       <h1>Wrong Time</h1>
       <div class="subtitle">Kimbrische Halbinsel <span>·</span> ca. 3000 v. Chr.</div>
       <div class="region" id="region">Kieler Förde</div>
@@ -27,7 +27,8 @@
       <div class="map-actions"><button id="overview">Gesamtansicht</button><button id="home">Kiel</button></div>
       <button id="survey" aria-pressed="false">Bodenansicht (G)</button>
       <label class="sr-only" for="location">Region auswählen</label><select id="location" aria-label="Region auswählen"></select>
-      <div class="map-note">Moderne Küstenbasis · stilisiertes Relief</div>
+      <div class="map-note"><span id="geo-source">KIEL · DSM</span> · gestrichelt: Referenzregion</div>
+      <div class="geo-credit"><a id="geo-notice" target="_blank" rel="noopener">Geodaten &amp; Quellen</a></div>
     </aside>
     <div class="reticle" aria-hidden="true"></div>
     <div id="notice" class="notice" hidden></div>
@@ -44,10 +45,15 @@
         <span><kbd>G</kbd> Bodenansicht</span>
         <span><kbd>M</kbd> Karte</span>
         <span><kbd>R</kbd> Kiel</span>
+        <span><kbd>P</kbd> Diagnose</span>
         <span>Maus · Blick / Rad · Tempo</span>
       </div>
       <div class="mouse-hint" id="mouse-hint">Klick in die Welt, um die Kamera frei zu steuern · Esc löst die Maus</div>
     </footer>
+    <aside id="diagnostics" class="diagnostics" aria-label="Terrain-Diagnose" hidden>
+      <h2>Terrain-Diagnose <small>P</small></h2>
+      <dl><dt>Frametime</dt><dd id="diag-frame">—</dd><dt>Terrain-Knoten</dt><dd id="diag-nodes">—</dd><dt>Raster-Speicher</dt><dd id="diag-buffers">—</dd><dt>Vegetation</dt><dd id="diag-vegetation">—</dd><dt>Gelände-Neigung</dt><dd id="diag-slope">—</dd><dt>Startzeit</dt><dd id="diag-boot">—</dd></dl>
+    </aside>
     <div class="world-status" id="world-status">GELÄNDEPROTOTYP</div>
   </main>
   <script type="module" src="/src/main.ts"></script>

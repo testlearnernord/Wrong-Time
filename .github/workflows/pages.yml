@@ -30,6 +30,17 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: scripts/requirements-geography.txt
+      - uses: actions/cache@v4
+        with:
+          path: .geo-cache
+          key: kiel-copernicus-v1-${{ hashFiles('scripts/prepare-elevation.py') }}
+      - run: python -m pip install -r scripts/requirements-geography.txt
+      - run: npm run geo:dem
       - run: npm test
       - run: npm run build
       - uses: actions/configure-pages@v5
