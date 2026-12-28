@@ -45,7 +45,7 @@ export class Flight {
     const anchor=project(p.lon,p.lat);
     const view=id==='kiel'?(this.kielView??=coastalSurveyView(this.terrain,anchor,p.bearing)):null;
     const at=view??anchor;
-    this.camera.position.set(at.x,Math.max(0,this.terrain.heightAt(at.x,at.z))+p.height,at.z);
+    this.camera.position.set(at.x,this.terrain.surfaceAt(at.x,at.z)+p.height,at.z);
     this.yaw=(view?.bearing??p.bearing)*Math.PI/180;this.pitch=view?.coastal?.16:.39;
     this.velocity.setAll(0);this.keys.clear();this.applyRotation();
   }
@@ -56,13 +56,13 @@ export class Flight {
   }
   mapJump(x:number,z:number){
     this.groundSurvey=false;
-    this.camera.position.set(x,Math.max(0,this.terrain.heightAt(x,z))+120,z);
+    this.camera.position.set(x,this.terrain.surfaceAt(x,z)+120,z);
     this.pitch=.55;this.velocity.setAll(0);this.keys.clear();this.applyRotation();
   }
   toggleSurvey(){
     this.groundSurvey=!this.groundSurvey;
     const p=this.camera.position;
-    p.y=Math.max(0,this.terrain.heightAt(p.x,p.z))+(this.groundSurvey?this.surveyHeight:37);
+    p.y=this.terrain.surfaceAt(p.x,p.z)+(this.groundSurvey?this.surveyHeight:37);
     this.pitch=this.groundSurvey?.04:.39;
     this.velocity.setAll(0);this.keys.clear();this.applyRotation();
   }
@@ -81,7 +81,7 @@ export class Flight {
     this.camera.position.addInPlace(this.velocity.scale(dt));
     const p=this.camera.position;
     p.x=clamp(p.x,-WIDTH/2+3,WIDTH/2-3);p.z=clamp(p.z,-DEPTH/2+3,DEPTH/2-3);
-    const surface=Math.max(0,this.terrain.heightAt(p.x,p.z));
+    const surface=this.terrain.surfaceAt(p.x,p.z);
     p.y=this.groundSurvey?surface+this.surveyHeight:clamp(p.y,surface+2.1,DEPTH*1.42);
     this.movingSpeed=this.velocity.length();this.applyRotation();
   }

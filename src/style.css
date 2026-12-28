@@ -30,3 +30,12 @@ button:hover,select:hover{background:#a6b69b25;border-color:#a6b69b90}button:foc
 /* Keep flight controls out of the survey/map control column on compact desktops. */
 #survey{width:100%;margin-top:7px}
 @media(min-width:851px) and (max-width:1150px){.flight-panel{max-width:calc(100% - 290px)}}
+
+.geo-credit { text-align:center; font-size:9px; margin-top:4px; }
+.geo-credit a { color:#d5c997; text-decoration:underline; text-underline-offset:2px; pointer-events:auto; }
+.diagnostics { position:absolute; left:22px; bottom:136px; width:min(340px,calc(100vw - 44px)); padding:12px 15px; background:rgba(17,34,28,.94); border:1px solid rgba(226,220,174,.22); border-radius:6px; color:#e7e8d5; pointer-events:none; font-size:12px; }
+.diagnostics h2 { font-size:14px; margin:0 0 8px; font-weight:600; }
+.diagnostics h2 small { float:right; color:#d6c68b; }
+.diagnostics dl { display:grid; grid-template-columns:104px 1fr; gap:5px 8px; margin:0; }
+.diagnostics dt { color:#b8c2b1; } .diagnostics dd { margin:0; font-variant-numeric:tabular-nums; }
+.diagnostics[hidden] { display:none; }

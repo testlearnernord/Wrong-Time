@@ -29,12 +29,12 @@ export function makeTerrain(scene:Scene, terrain:Terrain){
     const positions:number[]=[],indices:number[]=[],colors:number[]=[],normals:number[]=[],uvs:number[]=[];
     const cols=tileSegments(t),rows=cols;
     function vert(x:number,z:number,lower=0){
-      const index=positions.length/3,h=terrain.heightAt(x,z);
+      const index=positions.length/3,g=terrain.ground(x,z),h=g.height;
       positions.push(x,h-lower,z);
       const sample=1;
       const n=new Vector3(terrain.heightAt(x-sample,z)-terrain.heightAt(x+sample,z),2*sample,
         terrain.heightAt(x,z-sample)-terrain.heightAt(x,z+sample)).normalize();
-      normals.push(n.x,n.y,n.z);colors.push(...terrain.color(x,z),1);uvs.push(x/4,z/4);
+      normals.push(n.x,n.y,n.z);colors.push(...terrain.color(x,z,g),1);uvs.push(x/4,z/4);
       return index;
     }
     for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++)vert(t.x0+i*t.w/cols,t.z0+j*t.d/rows);
@@ -89,7 +89,7 @@ export function makeTerrain(scene:Scene, terrain:Terrain){
     get activeLeaves(){return activeLeaves;},
     get createdNodes(){return created;},
     update(p:Vector3){
-      const alt=Math.max(0,p.y-Math.max(0,terrain.heightAt(p.x,p.z)));
+      const alt=Math.max(0,p.y-terrain.surfaceAt(p.x,p.z));
       created=0;activeLeaves=0;closeChunks=0;
       const ordered=[...roots].sort((a,b)=>tileDistance(a.tile,p.x,p.z,alt)-tileDistance(b.tile,p.x,p.z,alt));
       for(const root of ordered)visit(root,p,alt);
@@ -148,7 +148,7 @@ export function makeSea(scene:Scene,terrain:Terrain){
   for(let j=0;j<=nZ;j++)for(let i=0;i<=nX;i++){
     const x=(i/nX-.5)*WIDTH,z=(j/nZ-.5)*DEPTH;
     positions.push(x,0,z);
-    const depth=smooth(2,95,-terrain.ground(x,z).coast);
+    const depth=smooth(2,95,-terrain.coastAt(x,z));
     colors.push(lerp(.30,.115,depth),lerp(.43,.26,depth),lerp(.40,.32,depth),1);
   }
   for(let j=0;j<nZ;j++)for(let i=0;i<nX;i++){
@@ -169,5 +169,13 @@ export function makeSea(scene:Scene,terrain:Terrain){
   const sea=new Mesh('North Sea and Baltic',scene),data=new VertexData();
   data.positions=positions;data.indices=indices;data.colors=colors;data.applyToMesh(sea);
   sea.material=material;sea.isPickable=false;
+  // Inland water is at its own elevation, never part of the zero-level sea.
+  for(const lake of terrain.regional?.lakes??[]){
+    const {positions,indices}=lake.surfaceGeometry(),colors:number[]=[];
+    for(let i=0;i<positions.length/3;i++)colors.push(.18,.34,.34,1);
+    const mesh=new Mesh('lake-'+lake.meta.id,scene),data=new VertexData();
+    data.positions=positions;data.indices=indices;data.colors=colors;data.applyToMesh(mesh);
+    mesh.material=material;mesh.isPickable=false;mesh.freezeWorldMatrix();
+  }
   return material;
 }

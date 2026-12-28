@@ -5,3 +5,6 @@ playwright-report/
 test-results/
 *.log
 .DS_Store
+.geo-cache/
+.venv/
+__pycache__/

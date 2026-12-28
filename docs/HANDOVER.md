@@ -1,23 +1,33 @@
-# Wrong Time — World Lab 0.3 handover
+# Wrong Time — World Lab 0.4 handover
 
-Date: 2026-12-27. GitHub is the truth. Read AGENTS.md, GAME_VISION.md, DESIGN_LOG.md, WORLD_BUILDING.md and Issue #2. Inspect current main, branch/PR, CI, and live version rather than assuming release.
+Date: 2026-12-28. GitHub is the truth. Read AGENTS.md, GAME_VISION.md, DESIGN_LOG.md, WORLD_BUILDING.md, GEODATA.md, and current open PR/CI. Do not assume a proposed feature is accepted.
 
-## Checkpoint
+## Verified baseline and scope
 
-Branch `world-lab-0.3-scale-streaming`, based on verified main `877654c5e061247dbd254cd4b46abeee59b56b07`. Owner approved 1:10 as an experiment after finding 1:55 too small from hero perspective. Concept art is non-binding. Work is cohesive under KKPPRs.
+0.3 PR #3 merged on main `bd9b0ad74dc40bbf159f9d33c19ae44bd5cae286`. Main CI 52147250017 and Pages 52147518741 completed successfully. Owner approved the proposed 0.4 terrain milestone, not final scale or art direction. Branch `world-lab-0.4-geography-terrain` builds on that main.
 
-- Scale and flight/overview adaptation: geography.ts, flight.ts, main.ts.
-- Adaptive terrain: world/terrain-lod.ts and render/landscape.ts. 128 roots, 640 max resident nodes, 4 new nodes per frame, ~1.5 m finest spacing. Shared Terrain sampler, no alternate world model.
-- Terrain coast resolution, clustered forest, distant canopy and grass density, procedural cloud sky/water glints. Still modern source geography and synthetic heights, no purchased or imported art.
-- Ground survey uses 1.70 m eye height, 1.4 m/s / Shift 4.5 m/s. Not a real player controller.
-- Unit tests cover dimensions, coast/relief, tile split coverage and travel scale; browser regression verifies ground/flight, streaming release at overview, jumps and JS errors. CI now runs browser test and uploads screenshots for review.
+- One continuous 1:10 world. Modern reference patch around Kiel (9.60–10.77 E, 54.035–54.73 N) from two Copernicus GLO-30 DSM tiles. Height scale .40, 250 m blend collar near patch edges; old synthetic geography outside. Five independent elevated lake surfaces, DSM sea mask, shore and wetland proxies. No ancient shoreline reconstruction, no true river network, artificial modern shapes may remain. Lake beds are synthetic; camera ground survey still floats over water.
+- `scripts/prepare-elevation.py` validates input GeoTIFF checksums and generates a 936×834 reference asset plus five lake fields; raw `.geo-cache/` and `src/generated/` not committed. `regional-terrain.ts` integrates the layer into `Terrain`; lake rendering and future character queries share underlying fields. Provenance/rights in GEODATA and `public/geodata-notice.txt`. Source files publicly downloadable; no backend, runtime map API, fees or art purchases. Python dependencies pinned.
+- `P` enables optional diagnostics. Vite 7.3.8 fixes the existing critical audit; dev/preview default localhost. Owner hardware testing remains outstanding.
 
-## Verification
+## Verification and release gate
 
-PR #3: https://github.com/testlearnernord/Wrong-Time/pull/3. Local clone unavailable (container DNS cannot reach GitHub). First CI run 52146061530: 9/9 world tests and production build passed; Playwright installation failed on ubuntu-latest (26.04). Runner pinned to Ubuntu 24.04; second run 52146170941 passed installation, world tests and build, browser regression passed (run 52146170941, screenshot artifact 17990454123). Visual inspection showed a forest-obstructed Kiel preset, stretched cloud bands at the horizon and aliasing on the overview sea. Follow-up in the same PR adds deterministic land-side coastal viewpoint selection, smooth cloud projection, distance-faded water detail, original bark/leaf textures and a closer tree fork; new head requires full CI/browser re-verification. The screenshot FPS (2–3 in software rendering) is not representative of the owner's hardware. CI also reported one critical npm audit finding in the existing locked dependency set and a large JS bundle warning; investigate separately, no automatic forced dependency upgrade. The Pages workflow now dispatches automatically after successful main-push CI, pins the verified SHA and rejects stale deployments. Do NOT infer that PR is merged, browser passed or Pages deployed until verified. Check the PR head workflow, then view screenshot artifacts. Run `npm ci && npm test && npm run build`, install Chromium via `npx playwright install --with-deps chromium`, run `npm run test:browser`. Existing live version may remain 0.2.0. Use the same PR for corrections.
+First PR #4 CI 52282188473 passed all 14 world tests, build, and browser regression; screenshot artifact 18043742822 visually reviewed. Kiel initial view looked towards open water rather than across the fjord. Same-PR correction scores a wide corridor with a visible distant bank and constrains bearing; added a deterministic mesh/sampler error regression. Recheck the new PR head, including screenshots before merge.
 
-## Known limitations and next work
+Local source downloads succeeded; 3,194,856-byte generated asset SHA-256 `288c091ed7d5009a059db9ceabb4532a2393e430d618b35e73d184a4aed5340d`. Local `npm test`: 14/14 passed on first commit; new regression increases the suite to 15; `npm run build`: succeeded; `npm audit --audit-level=critical`: zero vulnerabilities. Local Chromium launcher was missing its binary, and Playwright's browser CDN returned 403 from the workspace. CI browser regression and screenshots are therefore essential. Check PR head CI and screenshot artifacts, then merge only a verified head. GitHub Pages automatic build follows successful main-push CI. Never claim a successful deployment or visual review until checked; final evidence stays in PR discussion/run history.
 
-Check coastline mesh seams, ground/sampler error, initial load and memory, distant canopy transitions, FPS and actual sense of scale on owner hardware. Review aerial and ground screenshots before merging. Existing terrain remains a synthetic modern scaffold, not a reconstruction; no new DEM or archaeological sources. Ground mode floats over water; no character, collision, shadows, NPCs, settlements or crafting. Next: finish verification and fix any issues in this PR; after release, evaluate owner playtest, then improve historical geography/terrain and later third-person movement on the same surface. Do not start a parallel system or silently promote concept art to a requirement.
+Reproduce (Python 3.12, Node 22 or 24, curl; use a venv for Python):
 
-No new runtime dependencies or paid services. Record CI/release evidence in PR and update handover when verified.
+```
+npm ci
+python -m pip install -r scripts/requirements-geography.txt
+npm run geo:dem
+npm test
+npm run build
+npx playwright install --with-deps chromium
+npm run test:browser
+```
+
+## Next validation / risks
+
+Inspect Kiel from ground and flight, Eckernförder Bucht, Selenter See, Plöner See and synthetic outer region; assess scale and P95 on owner's hardware. Check visible coast and lake LOD edges, wetland/canopy, frame time, mesh-vs-sampler difference. The DSM is not bare earth; research DGM/DTM and regional palaeogeography (GEODATA), identify obvious modern port/canal shapes before historical terrain passes. Rivers, further lakes, coastal erosion and historical vegetation need data/source decisions. Do not automatically widen the dataset or change scale based on a single test. 0.5 atmosphere/vegetation proposed; later a visible third-person prototype on the same terrain. No NPCs, gameplay or spending approved.

@@ -64,11 +64,11 @@ export class GroundCover {
       const x=(gx+hash(gx,gz,SEED+40))*SPACING,z=(gz+hash(gx,gz,SEED+41))*SPACING;
       if(Math.abs(x)>WIDTH/2-1||Math.abs(z)>DEPTH/2-1)continue;
       const g=this.terrain.ground(x,z);
-      if(g.height<.3||g.coast<2)continue;
+      if(g.height<.3||g.shoreDistance<2||g.biome==='water')continue;
       const rock=hash(gx,gz,SEED+42)<(g.biome==='shore'?.045:.007);
-      const chance=smooth(2,18,g.coast)*(.62-g.forest*.22);
+      const chance=smooth(2,18,g.shoreDistance)*(.62-g.forest*.22);
       if(!rock&&hash(gx,gz,SEED+43)>chance)continue;
-      const scale=.45+hash(gx,gz,SEED+44)*.85;
+      const scale=(.45+hash(gx,gz,SEED+44)*.85)*(g.biome==='marsh'&&!rock?1.65:1);
       const pos=new Vector3(x,g.height+(rock?.1:-.12),z);
       const m=Matrix.Compose(new Vector3(scale,scale*(rock?.52:.85),scale),Quaternion.RotationAxis(Vector3.Up(),hash(gx,gz,SEED+45)*Math.PI*2),pos);
       buffers[rock?1:0].push(...m.asArray());count++;
